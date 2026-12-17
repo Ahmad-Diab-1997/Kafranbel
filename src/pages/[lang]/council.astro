@@ -1,0 +1,201 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import type { IconName } from '../../components/icons';
+import { href, langPaths, type L10n, type Locale } from '../../i18n';
+
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const ar = lang === 'ar';
+
+const responsibilities: { icon: IconName; text: L10n }[] = [
+  { icon: 'recycle', text: { ar: 'النظافة العامة وجمع النفايات وترحيلها', en: 'Public cleanliness, waste collection and disposal' } },
+  { icon: 'road', text: { ar: 'صيانة الطرق والأرصفة وتصريف مياه الأمطار', en: 'Maintaining roads, pavements and storm drainage' } },
+  { icon: 'lamp', text: { ar: 'الإنارة العامة في الشوارع والساحات', en: 'Public lighting in streets and squares' } },
+  { icon: 'permit', text: { ar: 'تنظيم البناء وإصدار الرخص وفق الأنظمة النافذة', en: 'Regulating construction and issuing permits under applicable rules' } },
+  { icon: 'city', text: { ar: 'التخطيط العمراني وتنظيم استخدامات الأراضي', en: 'Urban planning and land-use regulation' } },
+  { icon: 'park', text: { ar: 'الحدائق والساحات والمساحات العامة', en: 'Parks, squares and public spaces' } },
+  { icon: 'water', text: { ar: 'التنسيق مع الجهات المعنية بالمياه والكهرباء والصحة', en: 'Coordinating with water, electricity and health bodies' } },
+  { icon: 'megaphone', text: { ar: 'إعلام الأهالي وتلقي شكاواهم ومقترحاتهم', en: 'Informing residents and receiving complaints and suggestions' } },
+];
+
+const departments: { icon: IconName; name: L10n; text: L10n }[] = [
+  { icon: 'building', name: { ar: 'قسم الشؤون الإدارية والمالية', en: 'Administrative and Financial Affairs' }, text: { ar: 'المعاملات الإدارية والديوان والمحاسبة وشؤون الموظفين.', en: 'Administrative transactions, records, accounts and staff affairs.' } },
+  { icon: 'hammer', name: { ar: 'قسم الخدمات الفنية', en: 'Technical Services' }, text: { ar: 'الطرق والأرصفة والإنارة وصيانة المرافق العامة.', en: 'Roads, pavements, lighting and maintenance of public facilities.' } },
+  { icon: 'recycle', name: { ar: 'قسم النظافة والخدمات البيئية', en: 'Cleanliness and Environment' }, text: { ar: 'جمع النفايات وحملات النظافة والتشجير.', en: 'Waste collection, clean-up campaigns and tree planting.' } },
+  { icon: 'permit', name: { ar: 'قسم التخطيط العمراني والرخص', en: 'Urban Planning and Permits' }, text: { ar: 'المخطط التنظيمي ورخص البناء والترميم والكشف الفني.', en: 'Zoning plan, building and restoration permits, technical inspections.' } },
+  { icon: 'people', name: { ar: 'مكتب العلاقات العامة وشؤون المواطنين', en: 'Public Relations and Citizens’ Affairs' }, text: { ar: 'استقبال المراجعين والشكاوى والتواصل مع الأهالي داخل المدينة وخارجها.', en: 'Visitors, complaints and communication with residents at home and abroad.' } },
+  { icon: 'megaphone', name: { ar: 'المكتب الإعلامي', en: 'Media Office' }, text: { ar: 'إدارة البوابة الإلكترونية وصفحات التواصل ونشر الإعلانات والأخبار.', en: 'Managing the portal and social pages, publishing notices and news.' } },
+];
+
+const channels: { icon: IconName; title: L10n; text: L10n; href?: string; external?: boolean }[] = [
+  { icon: 'globe', title: { ar: 'البوابة الإلكترونية', en: 'The portal' }, text: { ar: 'المصدر الموحّد للإعلانات والخدمات والمعلومات العامة.', en: 'The single source for notices, services and public information.' }, href: href(lang, 'news') },
+  { icon: 'facebook', title: { ar: 'صفحة المجلس على فيسبوك', en: 'Council Facebook page' }, text: { ar: 'متابعة يومية للأخبار والأنشطة.', en: 'Daily news and activities.' }, href: site.facebook, external: true },
+  { icon: 'message', title: { ar: 'الشكاوى والمقترحات', en: 'Complaints and suggestions' }, text: { ar: 'قناة مخصّصة مع رقم مرجعي للمتابعة.', en: 'A dedicated channel with a reference number.' }, href: href(lang, 'services/complaints') },
+  { icon: 'building', title: { ar: 'مراجعة مبنى المجلس', en: 'Visiting the council' }, text: { ar: 'خلال أوقات الدوام التي يحددها المجلس.', en: 'During opening hours set by the council.' }, href: href(lang, 'contact') },
+];
+---
+
+<BaseLayout lang={lang} title={ar ? 'مجلس المدينة' : 'City Council'} description={ar ? 'دور مجلس مدينة كفرنبل ومهامه وهيكله الإداري وقنوات التواصل مع الأهالي.' : 'The role, responsibilities, structure and public communication of Kafranbel City Council.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'البلدية' : 'Municipality'}
+    title={ar ? 'مجلس مدينة كفرنبل' : 'Kafranbel City Council'}
+    lead={ar ? 'المجلس هو الجهة المحلية المعنية بتقديم الخدمات العامة في المدينة وتنظيم شؤونها العمرانية والخدمية، بالتعاون مع الأهالي والجهات الرسمية والشركاء.' : 'The council is the local body responsible for public services in the city and for organising its urban and service affairs, working with residents, official bodies and partners.'}
+    crumbs={[{ label: ar ? 'البلدية' : 'Municipality' }]}
+  />
+
+  <section class="section">
+    <div class="container role">
+      <div class="role__text" data-reveal>
+        <p class="eyebrow">{ar ? 'دور المجلس' : 'The council’s role'}</p>
+        <h2>{ar ? 'خدمة الأهالي وإدارة شؤون المدينة اليومية' : 'Serving residents and running the city day to day'}</h2>
+        <p>{ar ? 'يعمل المجلس على تقديم الخدمات الأساسية وتنظيم البناء والتخطيط العمراني، ومتابعة مشاريع التأهيل وإعادة الإعمار، وتمثيل احتياجات المدينة أمام الجهات المعنية. ويقوم نجاح هذا العمل على الثقة المتبادلة والتواصل الواضح مع الأهالي.' : 'The council provides essential services, regulates building and urban planning, follows rehabilitation and reconstruction projects, and represents the city’s needs to the relevant authorities. This depends on mutual trust and clear communication with residents.'}</p>
+      </div>
+      <ul class="resp" role="list">
+        {responsibilities.map((r, i) => (
+          <li data-reveal style={`--reveal-delay: ${(i % 4) * 60}ms`}>
+            <Icon name={r.icon} size={26} strokeWidth={1.4} />
+            <span>{r.text[lang]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="structure-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'الهيكل التنظيمي' : 'Organisational structure'}</p>
+          <h2 id="structure-title">{ar ? 'كيف يُنظَّم العمل في المجلس' : 'How the council is organised'}</h2>
+          <p>{ar ? 'هيكل توضيحي لأغراض العرض. تُضاف الأسماء والمسميات الرسمية بعد اعتمادها وتزويد المنصة بها من المجلس.' : 'An illustrative structure for presentation. Official names and titles will be added once approved and supplied by the council.'}</p>
+        </div>
+      </div>
+
+      <div class="org" data-reveal>
+        <div class="org__node org__node--top">
+          <span class="org__role">{ar ? 'رئيس مجلس المدينة' : 'Head of the City Council'}</span>
+          <span class="placeholder">{ar ? 'الاسم يُضاف بعد الاعتماد' : 'Name to be added on approval'}</span>
+        </div>
+        <div class="org__line" aria-hidden="true"></div>
+        <div class="org__node org__node--mid">
+          <span class="org__role">{ar ? 'المكتب التنفيذي' : 'Executive Office'}</span>
+          <span class="placeholder">{ar ? 'الأعضاء يُضافون بعد الاعتماد' : 'Members to be added on approval'}</span>
+        </div>
+        <div class="org__line" aria-hidden="true"></div>
+        <ul class="org__deps" role="list">
+          {departments.map((d) => <li><Icon name={d.icon} size={20} /> {d.name[lang]}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="departments" class="section" aria-labelledby="dep-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'الأقسام' : 'Departments'}</p>
+          <h2 id="dep-title">{ar ? 'الأقسام الإدارية ومجالات عملها' : 'Departments and their remit'}</h2>
+        </div>
+        <span class="badge badge--placeholder">{ar ? 'تقسيم مقترح — يُعتمد من المجلس' : 'Proposed — to be confirmed by the council'}</span>
+      </div>
+      <ol class="deps" role="list">
+        {departments.map((d, i) => (
+          <li data-reveal style={`--reveal-delay: ${(i % 3) * 70}ms`}>
+            <span class="deps__icon"><Icon name={d.icon} size={26} strokeWidth={1.4} /></span>
+            <div>
+              <h3>{d.name[lang]}</h3>
+              <p>{d.text[lang]}</p>
+              <p class="deps__contact"><Icon name="mail" size={16} /> <span class="placeholder">{ar ? 'بيانات التواصل تُضاف لاحقًا' : 'Contact details to follow'}</span></p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--surface" aria-labelledby="comm-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'التواصل العام' : 'Public communication'}</p>
+          <h2 id="comm-title">{ar ? 'قنوات التواصل بين المجلس والأهالي' : 'How the council and residents communicate'}</h2>
+        </div>
+      </div>
+      <ul class="channels" role="list">
+        {channels.map((c) => (
+          <li>
+            <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
+              <Icon name={c.icon} size={28} strokeWidth={1.4} />
+              <span class="channels__title">{c.title[lang]} {c.external && <Icon name="external" size={14} />}</span>
+              <span class="channels__text">{c.text[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .role { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-8); align-items: start; }
+  .role__text { display: grid; gap: var(--space-4); }
+  .role__text h2 { font-size: var(--text-3xl); }
+  .role__text > p:last-child { color: var(--color-ink-soft); font-size: var(--text-lg); }
+  .resp { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-block-start: 2px solid var(--green-900); }
+  .resp li { display: flex; gap: 0.9rem; align-items: center; padding: var(--space-4) var(--space-2); border-block-end: 1px solid var(--color-line); font-weight: 500; }
+  .resp li:nth-child(odd) { padding-inline-end: var(--space-5); }
+  .resp :global(svg) { flex: none; color: var(--pineal-1); }
+
+  .org { display: grid; justify-items: center; }
+  .org__node { display: grid; justify-items: center; gap: 0.4rem; padding: var(--space-5) var(--space-6); border-radius: var(--radius); text-align: center; min-width: min(22rem, 100%); }
+  .org__node--top { background: var(--green-900); color: var(--color-on-institution); border-block-end: 3px solid var(--gold); }
+  .org__node--top .placeholder { background: rgb(255 255 255 / 0.08); color: var(--color-on-institution); border-color: rgb(203 189 155 / 0.5); }
+  .org__node--mid { background: var(--color-surface); border: 1px solid var(--color-line-strong); }
+  .org__role { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); }
+  .org__line { inline-size: 2px; block-size: 2rem; background: var(--gold); }
+  .org__deps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); inline-size: 100%; padding-block-start: var(--space-4); border-block-start: 2px solid var(--gold); }
+  .org__deps li { display: flex; align-items: center; gap: 0.6rem; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); font-size: var(--text-sm); font-weight: 600; }
+  .org__deps :global(svg) { flex: none; color: var(--bronze); }
+
+  .deps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6) var(--space-5); }
+  .deps li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-line-strong); }
+  .deps__icon { display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; border-radius: 50%; background: var(--green-900); color: var(--gold); }
+  .deps h3 { font-size: var(--text-lg); line-height: 1.5; }
+  .deps p { font-size: var(--text-sm); color: var(--color-ink-soft); margin-block-start: 0.4rem; }
+  .deps__contact { display: flex; align-items: center; gap: 0.4rem; }
+
+  .channels { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+  .channels a {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    block-size: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: border-color var(--duration), background-color var(--duration);
+  }
+  .channels a:hover { border-color: var(--pineal-2); background: #f4faf8; color: var(--color-ink); }
+  .channels a > :global(svg) { color: var(--pineal-1); margin-block-end: 0.4rem; }
+  .channels__title { display: inline-flex; gap: 0.3rem; align-items: center; font-weight: 700; }
+  .channels__text { font-size: var(--text-sm); color: var(--color-ink-soft); }
+
+  @media (max-width: 63.99rem) {
+    .role { grid-template-columns: 1fr; gap: var(--space-6); }
+    .deps { grid-template-columns: repeat(2, 1fr); }
+    .channels { grid-template-columns: repeat(2, 1fr); }
+    .org__deps { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 35.99rem) {
+    .resp, .deps, .channels, .org__deps { grid-template-columns: 1fr; }
+    .resp li:nth-child(odd) { padding-inline-end: var(--space-2); }
+  }
+</style>

@@ -1,0 +1,25 @@
+{
+  "name": "kafranbel-city-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Concept prototype of a bilingual (Arabic/English) municipal portal for Kafranbel City Council — pending municipal approval.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "images": "node scripts/optimize-images.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "astro": "7.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

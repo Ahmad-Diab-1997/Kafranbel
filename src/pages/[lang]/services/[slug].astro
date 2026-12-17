@@ -1,0 +1,131 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import { href, locales, type Locale } from '../../../i18n';
+import { useT } from '../../../i18n/ui';
+import { services, type Service } from '../../../data/services';
+
+export const getStaticPaths = (() =>
+  locales.flatMap((lang) => services.map((service) => ({ params: { lang, slug: service.slug }, props: { service } })))) satisfies GetStaticPaths;
+
+const lang = Astro.params.lang as Locale;
+const { service: s } = Astro.props as { service: Service };
+const t = useT(lang);
+const ar = lang === 'ar';
+const related = services.filter((x) => x.slug !== s.slug).slice(0, 3);
+const contactTopic = s.slug === 'complaints' ? 'complaint' : 'service';
+---
+
+<BaseLayout lang={lang} title={s.title[lang]} description={s.summary[lang]}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'خدمة بلدية' : 'Municipal service'}
+    title={s.title[lang]}
+    lead={s.summary[lang]}
+    crumbs={[{ label: ar ? 'الخدمات' : 'Services', path: 'services' }, { label: s.title[lang] }]}
+  >
+    <div class="svc-meta">
+      <span class="badge badge--placeholder"><Icon name="clock" size={14} /> {t('label.notOperational')}</span>
+      <span class="svc-meta__dep"><Icon name="building" size={16} /> {s.department[lang]}</span>
+    </div>
+  </PageHero>
+
+  <div class="container svc">
+    <article class="svc__main">
+      <section>
+        <h2>{ar ? 'عن الخدمة' : 'About this service'}</h2>
+        <p class="svc__desc">{s.description[lang]}</p>
+      </section>
+
+      <section>
+        <h2>{ar ? 'كيف ستُقدَّم الخدمة' : 'How the service will work'}</h2>
+        <ol class="steps" role="list">
+          {s.steps[lang].map((step, i) => (
+            <li>
+              <span class="steps__n">{(i + 1).toLocaleString(ar ? 'ar-SY' : 'en-GB')}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section>
+        <h2>{ar ? 'ما الذي تحتاج إلى تجهيزه عادةً' : 'What you will usually need'}</h2>
+        <ul class="checklist" role="list">
+          {s.prepare[lang].map((item) => <li><Icon name="check" size={18} /> {item}</li>)}
+        </ul>
+        <p class="svc__hint">{ar ? 'قائمة استرشادية لأغراض العرض، وتُعتمد المتطلبات الرسمية من المجلس والجهات المختصة.' : 'An indicative list for presentation; official requirements will be set by the council and competent authorities.'}</p>
+      </section>
+    </article>
+
+    <aside class="svc__aside">
+      <div class="svc-card">
+        <span class="svc-card__icon"><Icon name={s.icon} size={34} strokeWidth={1.3} /></span>
+        <h2>{ar ? 'طلب هذه الخدمة' : 'Request this service'}</h2>
+        <p>{ar ? 'الطلب الإلكتروني غير متاح في النموذج. يمكنك تجربة نموذج التواصل لمعاينة طريقة تقديم الطلبات مستقبلًا.' : 'Online requests are not available in the prototype. You can try the contact form to preview how requests could be submitted.'}</p>
+        <a class="btn" href={`${href(lang, 'contact')}?topic=${contactTopic}`}>{ar ? 'تواصل بشأن هذه الخدمة' : 'Contact about this service'} <Icon name="arrow" directional /></a>
+        <dl>
+          <div><dt>{ar ? 'الجهة المختصة' : 'Responsible office'}</dt><dd>{s.department[lang]}</dd></div>
+          <div><dt>{ar ? 'أوقات المراجعة' : 'Visiting hours'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
+          <div><dt>{ar ? 'الرسوم' : 'Fees'}</dt><dd><span class="placeholder">{ar ? 'تُحدَّد من الجهات المختصة' : 'Set by competent authorities'}</span></dd></div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section section--tint">
+    <div class="container">
+      <h2 class="related-title">{ar ? 'خدمات أخرى' : 'Other services'}</h2>
+      <ul class="related" role="list">
+        {related.map((r) => (
+          <li>
+            <a href={href(lang, `services/${r.slug}`)}>
+              <Icon name={r.icon} size={24} strokeWidth={1.4} />
+              <span>{r.title[lang]}</span>
+              <Icon name="arrow" size={18} directional class="related__go" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p><a class="link-arrow" href={href(lang, 'services')}>{ar ? 'كل الخدمات' : 'All services'} <Icon name="arrow" directional /></a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .svc-meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; margin-block-start: var(--space-5); }
+  .svc-meta__dep { display: inline-flex; gap: 0.4rem; align-items: center; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-soft); }
+  .svc { display: grid; grid-template-columns: 1fr 22rem; gap: var(--space-8); padding-block: var(--space-7) var(--space-section); align-items: start; }
+  .svc__main { display: grid; gap: var(--space-7); min-width: 0; }
+  .svc__main h2 { font-size: var(--text-xl); margin-block-end: var(--space-4); }
+  .svc__desc { font-size: var(--text-lg); color: var(--color-ink-soft); max-width: 44rem; }
+  .steps { display: grid; gap: 0; border-inline-start: 2px solid var(--aramos-2); margin-inline-start: 1.1rem; }
+  .steps li { position: relative; display: flex; gap: var(--space-4); align-items: flex-start; padding-block: 0.6rem; padding-inline-start: var(--space-5); }
+  .steps__n { position: absolute; inset-inline-start: -1.2rem; display: grid; place-items: center; inline-size: 2.2rem; block-size: 2.2rem; border-radius: 50%; background: var(--color-bg); border: 2px solid var(--gold); color: var(--green-900); font-weight: 700; font-size: var(--text-sm); }
+  .steps li > span:last-child { padding-inline-start: var(--space-4); padding-block-start: 0.15rem; }
+  .checklist { display: grid; gap: 0.6rem; }
+  .checklist li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .checklist :global(svg) { flex: none; color: var(--pineal-1); margin-block-start: 0.35rem; }
+  .svc__hint { margin-block-start: var(--space-4); font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .svc__aside { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .svc-card { display: grid; gap: var(--space-4); padding: var(--space-6) var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-block-start: 4px solid var(--green-900); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+  .svc-card__icon { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; background: var(--green-900); color: var(--gold); }
+  .svc-card h2 { font-size: var(--text-xl); }
+  .svc-card p { font-size: var(--text-sm); color: var(--color-ink-soft); }
+  .svc-card dl { display: grid; gap: 0.75rem; padding-block-start: var(--space-4); border-block-start: 1px solid var(--color-line); }
+  .svc-card dt { font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .svc-card dd { font-size: var(--text-sm); font-weight: 600; }
+  .related-title { font-size: var(--text-xl); margin-block-end: var(--space-5); }
+  .related { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-block-end: var(--space-5); }
+  .related a { display: flex; align-items: center; gap: 0.8rem; padding: var(--space-4) var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); color: var(--color-ink); text-decoration: none; font-weight: 600; }
+  .related a:hover { border-color: var(--pineal-2); }
+  .related a > :global(svg:first-child) { color: var(--pineal-1); flex: none; }
+  .related :global(.related__go) { margin-inline-start: auto; color: var(--pineal-1); flex: none; }
+  @media (max-width: 63.99rem) {
+    .svc { grid-template-columns: 1fr; gap: var(--space-6); }
+    .svc__aside { position: static; }
+    .related { grid-template-columns: 1fr; }
+  }
+</style>

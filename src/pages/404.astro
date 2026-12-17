@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../i18n';
+---
+<BaseLayout lang="ar" title="الصفحة غير موجودة">
+  <section class="section">
+    <div class="container container--narrow nf">
+      <span class="pattern" aria-hidden="true"></span>
+      <p class="nf__code latin">404</p>
+      <h1>الصفحة غير موجودة</h1>
+      <p>ربما نُقلت الصفحة أو أن الرابط غير صحيح. يمكنك العودة إلى الصفحة الرئيسية أو استخدام البحث.</p>
+      <p lang="en" dir="ltr" class="nf__en">Page not found. The page may have moved or the link may be incorrect.</p>
+      <div class="nf__actions">
+        <a class="btn" href={href('ar')}>الصفحة الرئيسية <Icon name="arrow" /></a>
+        <button class="btn btn--ghost" type="button" data-search-open><Icon name="search" /> البحث في البوابة</button>
+        <a class="btn btn--ghost" href={href('en')} lang="en">English home</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .nf { position: relative; text-align: center; display: grid; gap: var(--space-4); justify-items: center; padding-block: var(--space-7); --pattern-opacity: .12; }
+  .nf__code { font-size: 5rem; font-weight: 700; color: var(--gold); line-height: 1; }
+  .nf h1 { font-size: var(--text-3xl); }
+  .nf p { color: var(--color-ink-soft); max-width: 34rem; }
+  .nf__en { font-size: var(--text-sm); }
+  .nf__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-block-start: var(--space-4); }
+</style>

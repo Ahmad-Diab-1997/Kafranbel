@@ -1,0 +1,151 @@
+---
+/**
+ * Original illustration (drawn for this project): stone houses on a ridge in the hills of
+ * Jabal al-Zawiya above terraced olive groves, in the identity palette. It is used
+ * where no permitted photograph exists yet and is labelled as an illustration.
+ */
+interface Props {
+  class?: string;
+  title?: string;
+}
+const { class: className, title } = Astro.props;
+
+// Deterministic pseudo-random so the drawing is stable between builds.
+let seed = 7;
+const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+type Tree = { x: number; y: number; r: number };
+const rows: Tree[][] = [];
+const rowDefs = [
+  { y: 498, r: 9, step: 30, offset: 8 },
+  { y: 532, r: 11, step: 36, offset: 20 },
+  { y: 572, r: 13, step: 42, offset: 4 },
+  { y: 618, r: 15, step: 50, offset: 28 },
+];
+for (const def of rowDefs) {
+  const row: Tree[] = [];
+  for (let x = def.offset; x < 620; x += def.step) {
+    row.push({ x: x + rand() * 8, y: def.y + rand() * 6 - 3, r: def.r * (0.85 + rand() * 0.3) });
+  }
+  rows.push(row);
+}
+
+type House = { x: number; w: number; h: number; door?: boolean; win: number };
+const houses: House[] = [
+  { x: 92, w: 46, h: 34, win: 1 },
+  { x: 134, w: 58, h: 46, door: true, win: 2 },
+  { x: 188, w: 40, h: 30, win: 1 },
+  { x: 226, w: 64, h: 52, win: 2 },
+  { x: 288, w: 44, h: 38, door: true, win: 1 },
+  { x: 372, w: 56, h: 44, win: 2 },
+  { x: 424, w: 42, h: 34, door: true, win: 1 },
+  { x: 462, w: 60, h: 48, win: 2 },
+  { x: 518, w: 40, h: 30, win: 1 },
+];
+const ground = 418;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 600 720"
+  preserveAspectRatio="xMidYMid slice"
+  xmlns="http://www.w3.org/2000/svg"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+>
+  <defs>
+    <linearGradient id="ls-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2D8BF" />
+      <stop offset="0.55" stop-color="#F2ECDF" />
+      <stop offset="1" stop-color="#F7F4F0" />
+    </linearGradient>
+    <linearGradient id="ls-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C7A72" />
+      <stop offset="1" stop-color="#0E5254" />
+    </linearGradient>
+    <linearGradient id="ls-fore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#003A35" />
+      <stop offset="1" stop-color="#001C1A" />
+    </linearGradient>
+    <radialGradient id="ls-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E9DFC2" />
+      <stop offset="0.6" stop-color="#DCCDA2" stop-opacity="0.75" />
+      <stop offset="1" stop-color="#CBBD9B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="720" fill="url(#ls-sky)" />
+  <circle cx="430" cy="210" r="120" fill="url(#ls-sun)" />
+  <circle cx="430" cy="210" r="46" fill="#E5D7AE" opacity="0.9" />
+
+  <!-- Distant ridges of Jabal al-Zawiya -->
+  <path d="M0 330 C70 300 130 312 190 296 S310 262 380 282 S500 300 600 270 V720 H0Z" fill="#BFCED6" opacity="0.55" />
+  <path d="M0 368 C90 340 150 352 230 336 S360 320 440 338 S540 342 600 326 V720 H0Z" fill="#CFD9DA" opacity="0.7" />
+
+  <!-- Town ridge -->
+  <path d={`M0 ${ground + 4} C120 ${ground - 14} 240 ${ground - 4} 330 ${ground - 10} S520 ${ground - 2} 600 ${ground - 12} V720 H0Z`} fill="#D9CCB0" />
+
+  <!-- Minaret and dome -->
+  <g>
+    <rect x="334" y={ground - 128} width="16" height="120" fill="#EFE7D6" />
+    <rect x="334" y={ground - 128} width="5" height="120" fill="#DCCFB4" />
+    <rect x="329" y={ground - 98} width="26" height="6" fill="#CBBBA0" />
+    <rect x="330" y={ground - 140} width="24" height="13" fill="#EFE7D6" />
+    <path d={`M330 ${ground - 140} L342 ${ground - 166} L354 ${ground - 140}Z`} fill="#B9A779" />
+    <line x1="342" y1={ground - 166} x2="342" y2={ground - 176} stroke="#988561" stroke-width="2" />
+    <rect x="336" y={ground - 120} width="3" height="8" rx="1.5" fill="#8C7F6D" />
+    <path d={`M300 ${ground - 22} a34 30 0 0 1 68 0Z`} fill="#E3D8C2" />
+    <rect x="296" y={ground - 24} width="76" height="22" fill="#EFE7D6" />
+  </g>
+
+  <!-- Stone houses -->
+  {
+    houses.map((h) => (
+      <g>
+        <rect x={h.x} y={ground - h.h} width={h.w} height={h.h} fill="#F3EDE1" />
+        <rect x={h.x + h.w - 9} y={ground - h.h} width="9" height={h.h} fill="#DCCFB4" />
+        <rect x={h.x - 2} y={ground - h.h - 3} width={h.w + 4} height="4" fill="#CBBBA0" />
+        {Array.from({ length: h.win }, (_, i) => (
+          <path
+            d={`M${h.x + 9 + i * 16} ${ground - h.h + 22} v-7 a3.5 3.5 0 0 1 7 0 v7Z`}
+            fill="#8C7F6D"
+          />
+        ))}
+        {h.door && <path d={`M${h.x + h.w - 24} ${ground} v-13 a5 5 0 0 1 10 0 v13Z`} fill="#705163" opacity="0.75" />}
+      </g>
+    ))
+  }
+
+  <!-- Terraced olive hills -->
+  <path d="M0 470 C110 448 210 462 300 452 S480 438 600 456 V720 H0Z" fill="url(#ls-near)" />
+  <g fill="none" stroke="#0A4446" stroke-width="1.4" opacity="0.5">
+    <path d="M0 510 C120 494 240 506 330 498 S500 488 600 502" />
+    <path d="M0 548 C120 534 240 546 330 538 S500 528 600 542" />
+    <path d="M0 592 C120 578 240 590 330 582 S500 572 600 586" />
+  </g>
+  {
+    rows.map((row, ri) => (
+      <g>
+        {row.map((t) => (
+          <g>
+            <ellipse cx={t.x} cy={t.y + t.r * 0.9} rx={t.r * 1.05} ry={t.r * 0.25} fill="#063B3A" opacity="0.35" />
+            <circle cx={t.x} cy={t.y} r={t.r} fill={ri % 2 ? '#0B4E50' : '#0F5A5B'} />
+            <circle cx={t.x - t.r * 0.3} cy={t.y - t.r * 0.35} r={t.r * 0.55} fill="#52B5AB" opacity="0.28" />
+          </g>
+        ))}
+      </g>
+    ))
+  }
+
+  <!-- Foreground -->
+  <path d="M0 640 C140 618 260 640 360 630 S520 612 600 624 V720 H0Z" fill="url(#ls-fore)" />
+  <g fill="#001C1A">
+    <path d="M70 650 C66 610 74 590 64 560 L72 558 C82 588 80 612 84 648Z" />
+    <circle cx="44" cy="552" r="34" />
+    <circle cx="86" cy="540" r="38" />
+    <circle cx="66" cy="512" r="30" />
+    <circle cx="112" cy="566" r="24" />
+  </g>
+  <path d="M0 640 C140 618 260 640 360 630 S520 612 600 624" fill="none" stroke="#B9A779" stroke-width="1.2" opacity="0.6" />
+</svg>

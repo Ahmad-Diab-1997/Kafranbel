@@ -1,0 +1,84 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import NewsCard from '../../../components/NewsCard.astro';
+import Icon from '../../../components/Icon.astro';
+import { formatNumber, langPaths, type Locale } from '../../../i18n';
+import { useT } from '../../../i18n/ui';
+import { sortedNews, newsTypes, type NewsType } from '../../../data/news';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const ar = lang === 'ar';
+const types = Object.entries(newsTypes) as [NewsType, (typeof newsTypes)[NewsType]][];
+---
+
+<BaseLayout lang={lang} title={ar ? 'الأخبار والإعلانات' : 'News and notices'} description={ar ? 'إعلانات مجلس مدينة كفرنبل وأخبار المدينة وأنشطة المجلس.' : 'Notices from Kafranbel City Council, city news and council activities.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'المركز الإعلامي' : 'Media centre'}
+    title={ar ? 'الأخبار والإعلانات' : 'News and notices'}
+    lead={ar ? 'المصدر الموحّد لإعلانات المجلس وتعاميمه وأخبار المدينة وأنشطتها، مرتّبة من الأحدث.' : 'The single source for council notices, circulars, city news and activities — newest first.'}
+    crumbs={[{ label: ar ? 'الأخبار والإعلانات' : 'News and notices' }]}
+  >
+    <div class="notice notice--sample news-notice">
+      <Icon name="alert" />
+      <p><strong>{t('label.sample')}:</strong> {ar ? 'جميع الأخبار والإعلانات في هذه الصفحة نماذج لأغراض العرض، ولا تمثّل قرارات أو أحداثًا فعلية.' : 'All news and notices on this page are samples for presentation and do not represent actual decisions or events.'}</p>
+    </div>
+  </PageHero>
+
+  <section class="section" data-filter-scope>
+    <div class="container">
+      <div class="news-bar">
+        <div class="filters" role="group" aria-label={t('label.category')} data-filter-group>
+          <button type="button" data-filter="all" aria-pressed="true">{t('label.all')}</button>
+          {types.map(([key, v]) => (
+            <button type="button" data-filter={key} aria-pressed="false">{v.plural[lang]}</button>
+          ))}
+        </div>
+        <p class="news-bar__count" aria-live="polite"><span data-filter-count>{formatNumber(sortedNews.length, lang)}</span> {ar ? 'عنصر' : 'items'}</p>
+      </div>
+
+      <ul class="news-grid" role="list">
+        {sortedNews.map((n) => (
+          <li data-filter-item data-tags={n.type}>
+            <NewsCard item={n} lang={lang} headingLevel="h2" />
+          </li>
+        ))}
+      </ul>
+      <div class="empty" data-filter-empty hidden>
+        <Icon name="document" size={36} strokeWidth={1.2} />
+        <p>{t('label.emptyFilter')}</p>
+      </div>
+
+      <aside class="subscribe">
+        <Icon name="facebook" size={28} />
+        <div>
+          <h2>{ar ? 'تابع المستجدات أولًا بأول' : 'Stay up to date'}</h2>
+          <p>{ar ? 'إلى حين إطلاق خدمة الإشعارات في البوابة، تُنشر مستجدات المجلس على صفحته في فيسبوك.' : 'Until the portal’s notification service launches, council updates are published on its Facebook page.'}</p>
+        </div>
+        <a class="btn btn--ghost" href="https://www.facebook.com/localkafranbel" target="_blank" rel="noopener">{t('footer.follow')} <Icon name="external" /></a>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .news-notice { margin-block-start: var(--space-6); max-width: 46rem; }
+  .news-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); margin-block-end: var(--space-7); padding-block-end: var(--space-4); border-block-end: 1px solid var(--color-line); }
+  .news-bar__count { font-size: var(--text-sm); color: var(--color-ink-faint); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .filters button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1px solid var(--color-line-strong); border-radius: 999px; background: var(--color-surface); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-soft); transition: all var(--duration) var(--ease); }
+  .filters button:hover { border-color: var(--pineal-1); color: var(--pineal-1); }
+  .filters button[aria-pressed='true'] { background: var(--green-900); border-color: var(--green-900); color: var(--color-on-institution); }
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-7) var(--space-6); }
+  .empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-5); text-align: center; color: var(--color-ink-soft); border: 1px dashed var(--color-line-strong); border-radius: var(--radius-lg); }
+  .subscribe { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: center; margin-block-start: var(--space-8); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-inline-start: 4px solid var(--pineal-1); border-radius: var(--radius-lg); }
+  .subscribe > :global(svg) { color: var(--pineal-1); }
+  .subscribe h2 { font-size: var(--text-lg); }
+  .subscribe p { font-size: var(--text-sm); color: var(--color-ink-soft); }
+  @media (max-width: 63.99rem) { .news-grid { grid-template-columns: repeat(2, 1fr); } .subscribe { grid-template-columns: 1fr; } }
+  @media (max-width: 39.99rem) { .news-grid { grid-template-columns: 1fr; } }
+</style>

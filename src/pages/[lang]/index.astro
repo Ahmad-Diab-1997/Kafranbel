@@ -1,0 +1,621 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import Landscape from '../../components/Landscape.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { formatNumber, href, langPaths, type Locale } from '../../i18n';
+import { useT } from '../../i18n/ui';
+import { services } from '../../data/services';
+import { projects } from '../../data/projects';
+import { sortedNews } from '../../data/news';
+import { site } from '../../data/site';
+import { hasPhoto } from '../../lib/photo-files';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const ar = lang === 'ar';
+
+const announcements = sortedNews.filter((n) => n.type === 'announcement').slice(0, 4);
+const pinned = announcements.find((n) => n.important) ?? announcements[0];
+const stories = sortedNews.filter((n) => n.type !== 'announcement');
+const [leadStory, ...moreStories] = stories;
+const featured = projects.find((p) => p.featured) ?? projects[0];
+const otherProjects = projects.filter((p) => p !== featured).slice(0, 3);
+const quick = services.filter((s) => s.quick);
+const heroPhoto = hasPhoto('panorama');
+
+const dayMonth = (iso: string) => {
+  const d = new Date(iso);
+  const intl = ar ? 'ar-SY' : 'en-GB';
+  return {
+    day: new Intl.DateTimeFormat(intl, { day: 'numeric', timeZone: 'UTC' }).format(d),
+    month: new Intl.DateTimeFormat(intl, { month: 'long', timeZone: 'UTC' }).format(d),
+  };
+};
+
+const principles = [
+  { icon: 'eye', title: { ar: 'الشفافية', en: 'Transparency' }, text: { ar: 'نشر الإعلانات والمشاريع ومراحل تنفيذها بوضوح أمام الأهالي.', en: 'Publishing notices, projects and their progress openly.' } },
+  { icon: 'people', title: { ar: 'القرب من المواطن', en: 'Close to residents' }, text: { ar: 'قنوات مباشرة للشكاوى والمقترحات ومتابعتها حتى الإنجاز.', en: 'Direct channels for complaints and suggestions, followed through.' } },
+  { icon: 'access', title: { ar: 'الوصول للجميع', en: 'Accessible to all' }, text: { ar: 'تصميم واضح يعمل على الهواتف البسيطة ويراعي ذوي الإعاقة.', en: 'A clear design that works on basic phones and for people with disabilities.' } },
+  { icon: 'heart', title: { ar: 'الهوية المحلية', en: 'Local identity' }, text: { ar: 'منصة تعبّر عن كفرنبل وأهلها وذاكرتها ومستقبلها.', en: 'A platform that reflects Kafranbel, its people, memory and future.' } },
+] as const;
+---
+
+<BaseLayout lang={lang}>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <span class="pattern pattern--fade-start hero__pattern" aria-hidden="true"></span>
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow hero__eyebrow">{ar ? 'مجلس مدينة كفرنبل · محافظة إدلب' : 'Kafranbel City Council · Idlib Governorate'}</p>
+        <h1 class="hero__title">
+          {ar ? (
+            <>كفرنبل، <span>مدينةٌ نبنيها معًا</span></>
+          ) : (
+            <>Kafranbel, <span>a city we build together</span></>
+          )}
+        </h1>
+        <p class="hero__lead">
+          {ar
+            ? 'منصة رقمية موحّدة تقرّب المجلس من أهالي المدينة: إعلانات موثوقة، ودليل واضح للخدمات البلدية، ومتابعة شفافة للمشاريع، ومعلومات عامة في متناول الجميع — داخل كفرنبل وخارجها.'
+            : 'One digital platform bringing the council closer to residents: reliable notices, a clear guide to municipal services, transparent project updates and public information for everyone — in Kafranbel and abroad.'}
+        </p>
+        <div class="hero__ctas">
+          <a class="btn" href={href(lang, 'services')}>
+            {t('cta.services')}
+            <Icon name="arrow" directional />
+          </a>
+          <a class="btn btn--ghost" href={href(lang, 'about')}>{t('cta.discover')}</a>
+        </div>
+        <dl class="hero__facts">
+          <div>
+            <dt>{ar ? 'الموقع' : 'Location'}</dt>
+            <dd>{ar ? 'جنوب جبل الزاوية' : 'Southern Jabal al-Zawiya'}</dd>
+          </div>
+          <div>
+            <dt>{ar ? 'الارتفاع' : 'Elevation'}</dt>
+            <dd>{ar ? `نحو ${formatNumber(735, lang)} م` : 'c. 735 m'}</dd>
+          </div>
+          <div>
+            <dt>{ar ? 'التبعية الإدارية' : 'Administration'}</dt>
+            <dd>{ar ? 'منطقة معرة النعمان' : 'Maarrat al-Nu’man District'}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero__visual">
+        <div class="hero__arch-line" aria-hidden="true"></div>
+        <div class="hero__arch">
+          {heroPhoto ? (
+            <Photo id="panorama" lang={lang} ratio="5 / 6" eager sizes="(min-width: 64rem) 42vw, 100vw" />
+          ) : (
+            <>
+              <Landscape class="hero__art" title={ar ? 'رسم توضيحي لبيوت حجرية فوق بساتين الزيتون في تلال جبل الزاوية' : 'Illustration of stone houses above olive groves in the hills of Jabal al-Zawiya'} />
+              <span class="hero__art-label">{t('photo.illustration')}</span>
+            </>
+          )}
+        </div>
+        {pinned && (
+          <a class="hero__notice" href={href(lang, `news/${pinned.slug}`)}>
+            <span class="hero__notice-icon"><Icon name="megaphone" size={22} /></span>
+            <span class="hero__notice-body">
+              <span class="hero__notice-kicker">{ar ? 'إعلان مثبّت' : 'Pinned notice'} · <span class="badge badge--sample">{t('label.sample')}</span></span>
+              <span class="hero__notice-title">{pinned.title[lang]}</span>
+            </span>
+            <Icon name="arrow" size={18} directional />
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUICK ACCESS ============ -->
+  <section class="quick" aria-labelledby="quick-title">
+    <span class="pattern" aria-hidden="true"></span>
+    <div class="container quick__inner">
+      <h2 id="quick-title" class="quick__title">{ar ? 'وصول سريع إلى الخدمات' : 'Quick access to services'}</h2>
+      <ul class="quick__list" role="list">
+        {quick.map((s) => (
+          <li>
+            <a href={href(lang, `services/${s.slug}`)}>
+              <Icon name={s.icon} size={26} strokeWidth={1.4} />
+              <span>{s.title[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="quick__all" href={href(lang, 'services')}>
+        {ar ? 'جميع الخدمات' : 'All services'}
+        <Icon name="arrow" size={18} directional />
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ ANNOUNCEMENTS ============ -->
+  <section class="section announcements" aria-labelledby="ann-title">
+    <div class="container announcements__grid">
+      <div class="announcements__intro" data-reveal>
+        <p class="eyebrow">{ar ? 'لوحة الإعلانات' : 'Notice board'}</p>
+        <h2 id="ann-title">{ar ? 'الإعلانات والتعاميم' : 'Notices and circulars'}</h2>
+        <p>{ar ? 'الإعلانات الإدارية والتنبيهات العامة وتحديثات الخدمات، بتاريخ نشر واضح ومصدر موثوق واحد.' : 'Administrative notices, public alerts and service updates — clearly dated, from one reliable source.'}</p>
+        <div class="notice notice--sample">
+          <Icon name="info" />
+          <p>{t('label.sampleLong')}</p>
+        </div>
+        <a class="link-arrow" href={href(lang, 'news#announcement')}>
+          {ar ? 'كل الإعلانات' : 'All notices'}
+          <Icon name="arrow" directional />
+        </a>
+      </div>
+
+      <ol class="board" role="list">
+        {announcements.map((a, i) => {
+          const dm = dayMonth(a.date);
+          return (
+            <li class="board__item" data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+              <time class="board__date" datetime={a.date}>
+                <span class="board__day">{dm.day}</span>
+                <span class="board__month">{dm.month}</span>
+              </time>
+              <div class="board__body">
+                <p class="board__meta">
+                  <span class="board__cat">{a.category[lang]}</span>
+                  {a.important && <span class="board__important">{ar ? 'هام' : 'Important'}</span>}
+                  <span class="badge badge--sample">{t('label.sample')}</span>
+                </p>
+                <h3><a href={href(lang, `news/${a.slug}`)}>{a.title[lang]}</a></h3>
+                <p class="board__summary">{a.summary[lang]}</p>
+                <span class="board__more" aria-hidden="true">{t('cta.readMore')} <Icon name="arrow" size={16} directional /></span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT KAFRANBEL ============ -->
+  <section class="section section--tint about-teaser" aria-labelledby="about-title">
+    <div class="container about-teaser__grid">
+      <div class="about-teaser__media" data-reveal>
+        <div class="about-teaser__photo about-teaser__photo--tall"><Photo id="architecture" lang={lang} ratio="3 / 4" sizes="(min-width: 64rem) 25vw, 50vw" /></div>
+        <div class="about-teaser__photo about-teaser__photo--wide"><Photo id="agriculture" lang={lang} ratio="1 / 1" sizes="(min-width: 64rem) 20vw, 50vw" /></div>
+        <figure class="about-teaser__quote">
+          <blockquote>{ar ? 'مدينة التين والزيتون في جبل الزاوية' : 'A city of figs and olives in Jabal al-Zawiya'}</blockquote>
+        </figure>
+      </div>
+      <div class="about-teaser__text" data-reveal style="--reveal-delay: 120ms">
+        <p class="eyebrow">{ar ? 'عن كفرنبل' : 'About Kafranbel'}</p>
+        <h2 id="about-title">{ar ? 'جذورٌ في جبل الزاوية، وأهلٌ يعيدون البناء' : 'Rooted in Jabal al-Zawiya, rebuilt by its people'}</h2>
+        <p>
+          {ar
+            ? 'تقع كفرنبل في الجزء الجنوبي من جبل الزاوية بمحافظة إدلب، غربي مدينة معرة النعمان، وهي مركز ناحية تحمل اسمها. تحيط بها مواقع من «المدن المنسية» الأثرية كالبارة وسرجيلا وشنشراح، واشتهرت بزراعة التين والزيتون.'
+            : 'Kafranbel lies in the southern part of Jabal al-Zawiya in Idlib Governorate, west of Maarrat al-Nu’man, and is the centre of the subdistrict that bears its name. It is surrounded by “Dead Cities” sites such as al-Bara, Serjilla and Shinsharah, and is known for figs and olives.'}
+        </p>
+        <ul class="about-teaser__facts" role="list">
+          <li><Icon name="wheat" /><span>{ar ? 'كانت قبل الحرب أكبر منتج للتين في سوريا' : 'Before the war, Syria’s largest fig producer'}</span></li>
+          <li><Icon name="columns" /><span>{ar ? 'محاطة بمواقع أثرية بيزنطية من «المدن المنسية»' : 'Surrounded by Byzantine-era “Dead Cities” sites'}</span></li>
+          <li><Icon name="people" /><span>{ar ? `${formatNumber(15455, lang)} نسمة في تعداد عام ${new Intl.NumberFormat('ar-SY', { useGrouping: false }).format(2004)}` : '15,455 inhabitants in the 2004 census'}</span></li>
+        </ul>
+        <p class="about-teaser__src">{t('label.sources')}: {ar ? 'ويكيبيديا (العربية والإنجليزية) ومراجعها: المكتب المركزي للإحصاء 2004، Giuliani 2007، Carter 2008.' : 'Wikipedia (Arabic and English) and its references: Central Bureau of Statistics 2004, Giuliani 2007, Carter 2008.'}</p>
+        <a class="btn btn--ghost" href={href(lang, 'about')}>{t('cta.discover')} <Icon name="arrow" directional /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="section" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'دليل الخدمات' : 'Services directory'}</p>
+          <h2 id="services-title">{ar ? 'الخدمات البلدية' : 'Municipal services'}</h2>
+          <p>{ar ? 'دليل واضح لكل خدمة: ما هي، وكيف تُطلب، وما الذي تحتاج إلى تجهيزه، والجهة المختصة بها.' : 'A clear guide to each service: what it is, how to request it, what to prepare and who is responsible.'}</p>
+        </div>
+        <span class="badge badge--placeholder">{ar ? 'الخدمات الإلكترونية غير مفعّلة في النموذج' : 'Online services are not active in this prototype'}</span>
+      </div>
+      <ServiceGrid lang={lang} />
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="section section--surface projects-home" aria-labelledby="projects-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'المشاريع' : 'Projects'}</p>
+          <h2 id="projects-title">{ar ? 'مشاريع تعيد الحياة إلى المدينة' : 'Projects bringing the city back to life'}</h2>
+          <p>{ar ? 'متابعة شفافة لمشاريع البنية التحتية والخدمات: الهدف، والموقع، والحالة، ومراحل التنفيذ. المشاريع المعروضة أمثلة توضيحية.' : 'Transparent tracking of infrastructure and service projects: purpose, location, status and progress. The projects shown are illustrative examples.'}</p>
+        </div>
+        <a class="link-arrow" href={href(lang, 'projects')}>{ar ? 'جميع المشاريع' : 'All projects'} <Icon name="arrow" directional /></a>
+      </div>
+      <div data-reveal><ProjectCard project={featured} lang={lang} variant="feature" /></div>
+      <div class="grid-auto projects-home__grid" style="--min: 18rem">
+        {otherProjects.map((p, i) => <div data-reveal style={`--reveal-delay: ${i * 90}ms`}><ProjectCard project={p} lang={lang} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEWS ============ -->
+  <section class="section news-home" aria-labelledby="news-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'المركز الإعلامي' : 'Media centre'}</p>
+          <h2 id="news-title">{ar ? 'أخبار المدينة وأنشطة المجلس' : 'City news and council activities'}</h2>
+        </div>
+        <a class="link-arrow" href={href(lang, 'news')}>{ar ? 'كل الأخبار' : 'All news'} <Icon name="arrow" directional /></a>
+      </div>
+      <div class="news-home__grid">
+        <div data-reveal><NewsCard item={leadStory} lang={lang} variant="lead" /></div>
+        <div class="news-home__list" data-reveal style="--reveal-delay: 120ms">
+          {moreStories.slice(0, 4).map((n) => <NewsCard item={n} lang={lang} variant="row" />)}
+          <div class="news-home__media">
+            <a href={href(lang, 'media#photos')}><Icon name="image" /> {ar ? 'معرض الصور' : 'Photo gallery'}</a>
+            <a href={href(lang, 'media#videos')}><Icon name="play" /> {ar ? 'المرئيات' : 'Videos'}</a>
+            <a href={site.facebook} target="_blank" rel="noopener"><Icon name="facebook" /> {ar ? 'فيسبوك' : 'Facebook'}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRINCIPLES ============ -->
+  <section class="principles" aria-labelledby="principles-title">
+    <span class="pattern" aria-hidden="true"></span>
+    <div class="container principles__inner">
+      <div class="principles__head" data-reveal>
+        <p class="eyebrow">{ar ? 'لماذا بوابة رقمية؟' : 'Why a digital portal?'}</p>
+        <h2 id="principles-title">{ar ? 'مبادئ تقوم عليها المنصة' : 'Principles behind the platform'}</h2>
+      </div>
+      <ul class="principles__list" role="list">
+        {principles.map((p, i) => (
+          <li data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+            <Icon name={p.icon} size={30} strokeWidth={1.3} />
+            <h3>{p.title[lang]}</h3>
+            <p>{p.text[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ ABROAD + CONTACT ============ -->
+  <section class="section" aria-label={ar ? 'التواصل' : 'Contact'}>
+    <div class="container connect">
+      <div class="connect__abroad" data-reveal>
+        <Icon name="plane" size={34} strokeWidth={1.3} />
+        <h2>{ar ? 'لأهل كفرنبل خارج المدينة' : 'For Kafranbel’s people abroad'}</h2>
+        <p>{ar ? 'يعيش كثير من أبناء كفرنبل خارجها وخارج سوريا. تتيح البوابة لهم متابعة أخبار مدينتهم ومشاريعها، والتواصل مع مجلسها، والمساهمة في إعادة إعمارها.' : 'Many of Kafranbel’s people live outside the city and outside Syria. The portal lets them follow their city’s news and projects, contact its council and contribute to its reconstruction.'}</p>
+        <a class="btn btn--gold" href={href(lang, 'news')}>{ar ? 'تابع أخبار المدينة' : 'Follow city news'}</a>
+      </div>
+      <div class="connect__contact" data-reveal style="--reveal-delay: 120ms">
+        <h2>{ar ? 'تواصل مع المجلس' : 'Contact the council'}</h2>
+        <ul role="list">
+          <li><Icon name="pin" /><span>{site.contact.address[lang]}</span></li>
+          <li><Icon name="phone" /><span class="placeholder">{site.contact.phone[lang]}</span></li>
+          <li><Icon name="mail" /><span class="placeholder">{site.contact.email[lang]}</span></li>
+          <li><Icon name="clock" /><span class="placeholder">{site.contact.hours[lang]}</span></li>
+        </ul>
+        <a class="btn" href={href(lang, 'contact')}>{t('cta.contact')} <Icon name="arrow" directional /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---- Hero ---- */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    --pattern-color: var(--aramos-2);
+    --pattern-opacity: 0.32;
+    --pattern-size: 120px;
+  }
+  .hero__pattern { z-index: -1; }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    align-items: center;
+    gap: var(--space-7);
+    padding-block: var(--space-7) var(--space-8);
+  }
+  .hero__eyebrow { margin-block-end: var(--space-4); }
+  .hero__title {
+    font-size: var(--text-4xl);
+    line-height: 1.3;
+    color: var(--green-900);
+    letter-spacing: -0.005em;
+  }
+  .hero__title span { display: block; color: var(--pineal-1); }
+  :lang(en) .hero__title { letter-spacing: -0.02em; line-height: 1.12; }
+  .hero__lead { margin-block-start: var(--space-5); font-size: var(--text-lg); color: var(--color-ink-soft); max-width: 36rem; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-6); }
+  .hero__facts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--space-5) var(--space-6);
+    margin-block-start: var(--space-7);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--color-line);
+  }
+  .hero__facts div { border-inline-start: 2px solid var(--gold); padding-inline-start: var(--space-3); }
+  .hero__facts dt { font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .hero__facts dd { font-weight: 600; color: var(--green-900); font-size: var(--text-sm); }
+
+  .hero__visual { position: relative; padding-block-end: var(--space-6); }
+  .hero__arch {
+    position: relative;
+    aspect-ratio: 5 / 6;
+    border-radius: var(--radius-arch);
+    overflow: hidden;
+    background: var(--aramos-3);
+    box-shadow: 0 40px 80px -40px rgb(0 38 35 / 0.45);
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .hero__arch :global(.hero__art) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .hero__arch :global(.photo) { block-size: 100%; }
+  .hero__arch-line {
+    position: absolute;
+    inset-block: -1.25rem calc(var(--space-6) + 1.25rem);
+    left: 50%;
+    inline-size: min(100% + 2.5rem, 32.5rem);
+    transform: translateX(-50%);
+    border: 1px solid var(--gold);
+    border-block-end: 0;
+    border-radius: 999px 999px 0 0;
+    opacity: 0.7;
+  }
+  .hero__art-label {
+    position: absolute;
+    inset-block-start: 38%;
+    inset-inline-start: 0;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--green-900);
+    background: rgb(247 244 240 / 0.85);
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+  }
+  .hero__notice {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: -1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    max-width: 23rem;
+    padding: 0.9rem 1rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: transform var(--duration) var(--ease);
+  }
+  .hero__notice:hover { transform: translateY(-3px); color: var(--color-ink); }
+  .hero__notice > :global(svg) { flex: none; color: var(--pineal-1); }
+  .hero__notice-icon { flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--mulbrys-1); color: var(--gold-light); }
+  .hero__notice-body { display: grid; gap: 0.15rem; }
+  .hero__notice-kicker { font-size: var(--text-xs); color: var(--color-ink-faint); font-weight: 600; }
+  .hero__notice-title { font-size: var(--text-sm); font-weight: 600; line-height: 1.55; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__text > * { animation: rise 800ms var(--ease) both; }
+    .hero__text > :nth-child(2) { animation-delay: 80ms; }
+    .hero__text > :nth-child(3) { animation-delay: 160ms; }
+    .hero__text > :nth-child(4) { animation-delay: 240ms; }
+    .hero__text > :nth-child(5) { animation-delay: 320ms; }
+    .hero__arch { animation: arch-in 1100ms var(--ease) both 120ms; }
+    .hero__notice { animation: rise 800ms var(--ease) both 700ms; }
+  }
+  /* Entrance motion never hides content (no opacity 0 start): above-the-fold text stays
+     readable even if animations are throttled, and LCP is not delayed. */
+  @keyframes rise { from { transform: translateY(14px); } }
+  @keyframes arch-in { from { transform: translateY(18px) scale(0.985); } }
+
+  @media (max-width: 63.99rem) {
+    .hero__grid { grid-template-columns: 1fr; padding-block: var(--space-6) var(--space-7); }
+    .hero__visual { max-width: 28rem; inline-size: 100%; margin-inline: auto; }
+    .hero__arch { aspect-ratio: 4 / 4.2; }
+    .hero__notice { inset-inline-start: 0; inset-inline-end: 0; margin-inline: auto; max-width: none; }
+  }
+  @media (max-width: 35.99rem) {
+    .hero__facts { grid-template-columns: 1fr 1fr; }
+    .hero__arch-line { display: none; }
+    .hero__ctas .btn { flex: 1 1 auto; }
+  }
+
+  /* ---- Quick access ---- */
+  .quick {
+    position: relative;
+    isolation: isolate;
+    background: var(--green-900);
+    color: var(--color-on-institution);
+    --pattern-color: var(--gold);
+    --pattern-opacity: 0.07;
+  }
+  .quick .pattern { z-index: -1; }
+  .quick__inner { display: flex; align-items: center; gap: var(--space-5); padding-block: var(--space-5); }
+  .quick__title { flex: none; font-size: var(--text-base); color: var(--gold-light); max-width: 9rem; line-height: 1.5; }
+  .quick__list { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .quick__list li { border-inline-start: 1px solid rgb(203 189 155 / 0.22); }
+  .quick__list a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem;
+    min-height: 100%;
+    text-align: center;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-on-institution);
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: background-color var(--duration) var(--ease), color var(--duration);
+  }
+  .quick__list a :global(svg) { color: var(--gold); transition: transform var(--duration) var(--ease); }
+  .quick__list a:hover { background: rgb(255 255 255 / 0.06); color: #fff; }
+  .quick__list a:hover :global(svg) { transform: translateY(-3px); }
+  .quick__all { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--gold-light); font-weight: 600; font-size: var(--text-sm); text-decoration: none; padding: 0.6rem 0.9rem; border: 1px solid rgb(203 189 155 / 0.4); border-radius: var(--radius); }
+  .quick__all:hover { background: var(--gold); color: var(--green-950); }
+  @media (max-width: 71.99rem) {
+    .quick__inner { flex-wrap: wrap; }
+    .quick__title { max-width: none; }
+    .quick__all { margin-inline-start: auto; }
+    .quick__list { order: 3; flex-basis: 100%; grid-template-columns: repeat(3, 1fr); }
+    .quick__list li { border-block-start: 1px solid rgb(203 189 155 / 0.22); }
+  }
+  @media (max-width: 35.99rem) {
+    .quick__list { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ---- Announcements ---- */
+  .announcements__grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: var(--space-7); align-items: start; }
+  .announcements__intro { position: sticky; top: calc(var(--header-h) + 2rem); display: grid; gap: var(--space-4); justify-items: start; }
+  .announcements__intro h2 { font-size: var(--text-3xl); }
+  .announcements__intro > p:not(.eyebrow) { color: var(--color-ink-soft); }
+  .board { border-block-start: 2px solid var(--green-900); }
+  .board__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-block-end: 1px solid var(--color-line);
+    transition: background-color var(--duration);
+  }
+  .board__item:hover { background: linear-gradient(90deg, transparent, rgb(229 220 195 / 0.35), transparent); }
+  .board__date {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    padding-block: 0.4rem;
+    border-inline-end: 1px solid var(--color-line);
+    color: var(--green-900);
+  }
+  .board__day { font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; line-height: 1.1; }
+  .board__month { font-size: var(--text-xs); color: var(--color-accent-text); font-weight: 600; }
+  .board__meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; font-size: var(--text-xs); }
+  .board__cat { color: var(--pineal-1); font-weight: 700; }
+  .board__important { padding: 0 0.5rem; border-radius: 999px; background: var(--mulbrys-1); color: #fff; font-weight: 600; }
+  .board h3 { font-size: var(--text-lg); line-height: 1.55; margin-block: 0.4rem 0.3rem; }
+  .board h3 a { color: var(--color-ink); text-decoration: none; }
+  .board h3 a::after { content: ''; position: absolute; inset: 0; }
+  .board h3 a:hover { color: var(--pineal-1); }
+  .board__summary { font-size: var(--text-sm); color: var(--color-ink-soft); line-height: 1.8; }
+  .board__more { display: inline-flex; align-items: center; gap: 0.3rem; margin-block-start: 0.5rem; font-size: var(--text-sm); font-weight: 600; color: var(--pineal-1); }
+  @media (max-width: 63.99rem) {
+    .announcements__grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .announcements__intro { position: static; }
+  }
+  @media (max-width: 35.99rem) {
+    .board__item { grid-template-columns: 4rem 1fr; gap: var(--space-4); }
+    .board__day { font-size: 1.7rem; }
+  }
+
+  /* ---- About teaser ---- */
+  .about-teaser__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); align-items: center; }
+  .about-teaser__media { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-4); align-items: end; }
+  .about-teaser__photo { border-radius: var(--radius-lg); overflow: hidden; }
+  .about-teaser__photo--tall { border-radius: var(--radius-arch); }
+  .about-teaser__photo--wide { margin-block-end: var(--space-7); }
+  .about-teaser__quote {
+    position: absolute;
+    inset-block-end: -1.25rem;
+    inset-inline-start: -1.25rem;
+    max-width: 15rem;
+    padding: 1rem 1.25rem;
+    background: var(--green-900);
+    color: var(--gold-light);
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.6;
+    box-shadow: var(--shadow);
+  }
+  .about-teaser__text { display: grid; gap: var(--space-4); justify-items: start; }
+  .about-teaser__text h2 { font-size: var(--text-3xl); }
+  .about-teaser__text > p:not(.eyebrow):not(.about-teaser__src) { color: var(--color-ink-soft); font-size: var(--text-lg); }
+  .about-teaser__facts { display: grid; gap: 0.7rem; margin-block: var(--space-2); }
+  .about-teaser__facts li { display: flex; align-items: center; gap: 0.75rem; font-weight: 500; }
+  .about-teaser__facts :global(svg) { flex: none; color: var(--bronze); }
+  .about-teaser__src { font-size: var(--text-xs); color: var(--color-ink-faint); }
+  @media (max-width: 63.99rem) {
+    .about-teaser__grid { grid-template-columns: 1fr; gap: var(--space-7); }
+    .about-teaser__photo--wide { margin-block-end: 0; }
+    .about-teaser__quote { position: static; grid-column: 1 / -1; max-width: none; }
+  }
+
+  /* ---- Projects ---- */
+  .projects-home__grid { margin-block-start: var(--space-5); }
+
+  /* ---- News ---- */
+  .news-home__grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--space-7); }
+  .news-home__list { border-block-start: 2px solid var(--green-900); }
+  .news-home__media { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: var(--space-5); }
+  .news-home__media a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--green-900);
+    text-decoration: none;
+  }
+  .news-home__media a:hover { background: var(--green-900); color: var(--color-on-institution); border-color: var(--green-900); }
+  @media (max-width: 63.99rem) { .news-home__grid { grid-template-columns: 1fr; } }
+
+  /* ---- Principles ---- */
+  .principles {
+    position: relative;
+    isolation: isolate;
+    background: var(--green-900);
+    color: var(--color-on-institution-soft);
+    padding-block: var(--space-section);
+    --pattern-color: var(--gold);
+    --pattern-opacity: 0.08;
+    --pattern-size: 130px;
+  }
+  .principles .pattern { z-index: -1; }
+  .principles__inner { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: var(--space-7); align-items: start; }
+  .principles__head h2 { color: var(--color-on-institution); font-size: var(--text-3xl); margin-block-start: var(--space-2); }
+  .principles .eyebrow { color: var(--gold); }
+  .principles__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-7); }
+  .principles__list li { display: grid; gap: 0.5rem; padding-block-start: var(--space-4); border-block-start: 1px solid rgb(203 189 155 / 0.3); }
+  .principles__list :global(svg) { color: var(--gold); }
+  .principles__list h3 { color: var(--color-on-institution); font-size: var(--text-lg); margin-block-start: 0.3rem; }
+  .principles__list p { font-size: var(--text-sm); line-height: 1.85; }
+  @media (max-width: 63.99rem) { .principles__inner { grid-template-columns: 1fr; } }
+  @media (max-width: 35.99rem) { .principles__list { grid-template-columns: 1fr; } }
+
+  /* ---- Connect ---- */
+  .connect { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+  .connect > div { display: grid; gap: var(--space-4); align-content: start; justify-items: start; padding: var(--space-7) var(--space-6); border-radius: var(--radius-lg); }
+  .connect h2 { font-size: var(--text-2xl); }
+  .connect__abroad { background: var(--mulbrys-1); color: rgb(255 255 255 / 0.82); }
+  .connect__abroad h2 { color: #fff; }
+  .connect__abroad :global(svg) { color: var(--gold); }
+  .connect__contact { background: var(--color-surface); border: 1px solid var(--color-line); }
+  .connect__contact ul { display: grid; gap: 0.75rem; font-size: var(--text-sm); }
+  .connect__contact li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .connect__contact li :global(svg) { flex: none; color: var(--bronze); margin-block-start: 0.25rem; }
+  @media (max-width: 47.99rem) { .connect { grid-template-columns: 1fr; } .connect > div { padding: var(--space-6) var(--space-5); } }
+</style>

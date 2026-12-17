@@ -1,0 +1,158 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Icon from '../../components/Icon.astro';
+import { href, langPaths, type Locale } from '../../i18n';
+import { useT } from '../../i18n/ui';
+import { photos } from '../../data/photos';
+import { sortedNews } from '../../data/news';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const ar = lang === 'ar';
+const latest = sortedNews.filter((n) => n.type !== 'announcement').slice(0, 3);
+
+const videos = [
+  { title: { ar: 'جولة مصوّرة في شوارع المدينة', en: 'A filmed tour of the city’s streets' }, tone: 'coast' },
+  { title: { ar: 'موسم قطاف الزيتون في ريف كفرنبل', en: 'Olive harvest season around Kafranbel' }, tone: 'green' },
+  { title: { ar: 'توثيق أعمال التأهيل والخدمات', en: 'Documenting rehabilitation and service works' }, tone: 'sand' },
+] as const;
+---
+
+<BaseLayout lang={lang} title={ar ? 'المركز الإعلامي' : 'Media centre'} description={ar ? 'معرض صور كفرنبل والمرئيات وآخر الأخبار من المركز الإعلامي لمجلس المدينة.' : 'Kafranbel photo gallery, videos and the latest news from the City Council media centre.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'المركز الإعلامي' : 'Media centre'}
+    title={ar ? 'كفرنبل بالصورة والكلمة' : 'Kafranbel in pictures and words'}
+    lead={ar ? 'الأخبار، ومعرض الصور، والمقاطع المصوّرة من المدينة — موثّقة بأسماء أصحابها وبإذنهم.' : 'News, photographs and video from the city — credited to their owners and published with their permission.'}
+    crumbs={[{ label: ar ? 'المركز الإعلامي' : 'Media centre' }]}
+  >
+    <nav class="media-jump" aria-label={t('label.onThisPage')}>
+      <a href="#photos"><Icon name="image" size={18} /> {ar ? 'معرض الصور' : 'Photo gallery'}</a>
+      <a href="#videos"><Icon name="play" size={18} /> {ar ? 'المرئيات' : 'Videos'}</a>
+      <a href="#latest"><Icon name="document" size={18} /> {ar ? 'آخر الأخبار' : 'Latest news'}</a>
+    </nav>
+  </PageHero>
+
+  <section id="photos" class="section" aria-labelledby="photos-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'معرض الصور' : 'Photo gallery'}</p>
+          <h2 id="photos-title">{ar ? 'صور من كفرنبل' : 'Photographs of Kafranbel'}</h2>
+          <p>{ar ? 'خُصّص كل موضع لنوع محدد من الصور الحقيقية للمدينة. تُضاف الصور بعد الحصول على إذن صريح من أصحابها، مع ذكر اسم المصوّر.' : 'Each slot is reserved for a specific kind of real photograph of the city. Photos are added once their owners give explicit permission, with the photographer credited.'}</p>
+        </div>
+        <a class="link-arrow" href={href(lang, 'prototype#photos')}>{ar ? 'سياسة الصور' : 'Photo policy'} <Icon name="arrow" directional /></a>
+      </div>
+
+      <ul class="gallery" role="list">
+        {photos.map((p, i) => (
+          <li class:list={['gallery__item', i % 5 === 0 && 'gallery__item--wide']}>
+            <button type="button" data-lightbox-item data-caption={p.caption[lang]} aria-label={`${ar ? 'عرض' : 'View'}: ${p.caption[lang]}`}>
+              <Photo id={p.id} lang={lang} ratio={i % 5 === 0 ? '21 / 8' : '4 / 3'} sizes="(min-width: 64rem) 33vw, 100vw" />
+              <span class="gallery__cap">{p.caption[lang]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <dialog class="lightbox" data-lightbox-dialog aria-label={ar ? 'عارض الصور' : 'Photo viewer'}>
+    <div class="lightbox__stage" data-lightbox-stage></div>
+    <div class="lightbox__bar">
+      <p class="lightbox__caption" data-lightbox-caption></p>
+      <p class="lightbox__counter" data-lightbox-counter></p>
+      <div class="lightbox__nav">
+        <button type="button" data-lightbox-prev aria-label={t('a11y.previous')}><Icon name="arrow" size={20} class="lb-prev" /></button>
+        <button type="button" data-lightbox-next aria-label={t('a11y.next')}><Icon name="arrow" size={20} directional /></button>
+        <button type="button" data-lightbox-close aria-label={t('a11y.close')}><Icon name="close" size={20} /></button>
+      </div>
+    </div>
+  </dialog>
+
+  <section id="videos" class="section section--tint" aria-labelledby="videos-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'المرئيات' : 'Videos'}</p>
+          <h2 id="videos-title">{ar ? 'مقاطع مصوّرة من المدينة' : 'Video from the city'}</h2>
+          <p>{ar ? 'تُعرض هنا مقاطع المجلس المصوّرة بعد اعتماد المنصة. حاليًا يمكن مشاهدة مقاطع المجلس على صفحته في فيسبوك.' : 'The council’s videos will appear here once the platform is approved. For now, its videos can be watched on its Facebook page.'}</p>
+        </div>
+      </div>
+      <ul class="videos" role="list">
+        {videos.map((v) => (
+          <li class:list={['video', `video--${v.tone}`]}>
+            <div class="video__frame">
+              <span class="pattern" aria-hidden="true" />
+              <span class="video__play" aria-hidden="true"><Icon name="play" size={40} strokeWidth={1.2} /></span>
+              <span class="video__badge">{ar ? 'موضع مقطع مصوّر' : 'Video slot'}</span>
+            </div>
+            <h3>{v.title[lang]}</h3>
+          </li>
+        ))}
+      </ul>
+      <a class="btn" href={site.facebookReels} target="_blank" rel="noopener"><Icon name="facebook" /> {ar ? 'شاهد مقاطع المجلس على فيسبوك' : 'Watch the council’s videos on Facebook'} <Icon name="external" /></a>
+    </div>
+  </section>
+
+  <section id="latest" class="section" aria-labelledby="latest-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'آخر الأخبار' : 'Latest news'}</p>
+          <h2 id="latest-title">{ar ? 'من أخبار المدينة' : 'From the city’s news'}</h2>
+        </div>
+        <a class="link-arrow" href={href(lang, 'news')}>{ar ? 'كل الأخبار' : 'All news'} <Icon name="arrow" directional /></a>
+      </div>
+      <div class="grid-auto" style="--min: 18rem">
+        {latest.map((n) => <NewsCard item={n} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .media-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: var(--space-6); }
+  .media-jump a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid var(--color-line-strong); border-radius: 999px; background: var(--color-surface); color: var(--green-900); font-weight: 600; font-size: var(--text-sm); text-decoration: none; }
+  .media-jump a:hover { background: var(--green-900); color: var(--color-on-institution); }
+  #photos, #videos, #latest { scroll-margin-top: var(--header-h); }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: var(--space-4); }
+  .gallery__item--wide { grid-column: span 2; }
+  .gallery button { position: relative; display: block; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: none; text-align: start; }
+  .gallery button :global(.photo) { block-size: 100%; transition: transform 500ms var(--ease); }
+  .gallery button:hover :global(.photo) { transform: scale(1.03); }
+  .gallery__cap { position: absolute; inset-inline: 0; inset-block-end: 0; padding: 1.5rem 1rem 0.75rem; font-size: var(--text-sm); font-weight: 600; color: #fff; background: linear-gradient(transparent, rgb(0 28 26 / 0.72)); opacity: 0; transform: translateY(6px); transition: opacity var(--duration), transform var(--duration) var(--ease); }
+  .gallery button:hover .gallery__cap, .gallery button:focus-visible .gallery__cap { opacity: 1; transform: none; }
+
+  .lightbox { inline-size: min(64rem, calc(100% - 2rem)); margin: auto; padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--green-950); color: var(--color-on-institution); overflow: hidden; }
+  .lightbox::backdrop { background: rgb(0 15 14 / 0.85); }
+  .lightbox__stage :global(.photo) { --ratio: 16 / 9 !important; border-radius: 0; }
+  .lightbox__stage :global(.photo__ph-title) { font-size: var(--text-xl); }
+  .lightbox__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); }
+  .lightbox__caption { flex: 1; font-weight: 600; }
+  .lightbox__counter { font-size: var(--text-sm); color: var(--color-on-institution-soft); }
+  .lightbox__nav { display: flex; gap: 0.4rem; }
+  .lightbox__nav button { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid rgb(242 239 230 / 0.25); border-radius: var(--radius); background: transparent; color: var(--color-on-institution); }
+  .lightbox__nav button:hover { background: var(--gold); color: var(--green-950); border-color: var(--gold); }
+  .lightbox :global(.lb-prev) { transform: scaleX(-1); }
+  :global([dir='ltr']) .lightbox :global(.lb-prev) { transform: none; }
+
+  .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin-block-end: var(--space-6); }
+  .video h3 { font-size: var(--text-base); margin-block-start: var(--space-3); }
+  .video__frame { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; --pattern-opacity: 0.25; --pattern-size: 60px; }
+  .video--coast .video__frame { background: linear-gradient(150deg, var(--coast-3), var(--coast-2)); --pattern-color: #fff; color: #fff; }
+  .video--green .video__frame { background: linear-gradient(150deg, #0d3b37, var(--green-900)); --pattern-color: var(--gold); --pattern-opacity: 0.12; color: var(--gold-light); }
+  .video--sand .video__frame { background: linear-gradient(150deg, var(--aramos-2), var(--aramos-1)); --pattern-color: #fff; color: #fff; }
+  .video__play { position: relative; display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; border-radius: 50%; border: 1.5px solid currentColor; }
+  .video__badge { position: absolute; inset-block-start: 0.75rem; inset-inline-start: 0.75rem; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; background: rgb(0 0 0 / 0.25); color: #fff; }
+
+  @media (max-width: 63.99rem) { .gallery { grid-template-columns: repeat(2, 1fr); } .gallery__item--wide :global(.photo) { --ratio: 16 / 7 !important; } .videos { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 35.99rem) { .gallery { grid-template-columns: 1fr; } .gallery__item--wide { grid-column: auto; } .gallery__item--wide :global(.photo) { --ratio: 4 / 3 !important; } .videos { grid-template-columns: 1fr; } .gallery__cap { opacity: 1; transform: none; } }
+</style>

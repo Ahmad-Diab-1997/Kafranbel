@@ -1,0 +1,121 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import Photo from '../../../components/Photo.astro';
+import Icon from '../../../components/Icon.astro';
+import { href, locales, type Locale } from '../../../i18n';
+import { useT, type UIKey } from '../../../i18n/ui';
+import { projects, projectCategories, type Project } from '../../../data/projects';
+
+export const getStaticPaths = (() =>
+  locales.flatMap((lang) => projects.map((project) => ({ params: { lang, slug: project.slug }, props: { project } })))) satisfies GetStaticPaths;
+
+const lang = Astro.params.lang as Locale;
+const { project: p } = Astro.props as { project: Project };
+const t = useT(lang);
+const ar = lang === 'ar';
+const cat = projectCategories[p.category];
+const stages = ['planned', 'progress', 'done'] as const;
+const currentStage = stages.indexOf(p.status);
+const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
+---
+
+<BaseLayout lang={lang} title={p.title[lang]} description={p.summary[lang]} type="article">
+  <PageHero
+    lang={lang}
+    eyebrow={cat.label[lang]}
+    title={p.title[lang]}
+    lead={p.summary[lang]}
+    crumbs={[{ label: ar ? 'المشاريع' : 'Projects', path: 'projects' }, { label: p.title[lang] }]}
+  >
+    <div class="p-meta">
+      <span class:list={['badge', `badge--${p.status}`]}>{t(`status.${p.status}` as UIKey)}</span>
+      <span class="badge badge--sample">{t('label.sample')}</span>
+      <span class="p-meta__loc"><Icon name="pin" size={16} /> {p.location[lang]}</span>
+    </div>
+  </PageHero>
+
+  <div class="container proj">
+    <article class="proj__main">
+      <div class="notice notice--sample">
+        <Icon name="alert" />
+        <p>{ar ? 'مشروع توضيحي لأغراض العرض، وليس مشروعًا فعليًا للمجلس. تُستبدل هذه الصفحة بمعلومات المشروع الحقيقية بعد اعتمادها.' : 'An illustrative project for presentation, not an actual council project. This page will be replaced by real project information once approved.'}</p>
+      </div>
+
+      {p.photo && <div class="proj__photo"><Photo id={p.photo} lang={lang} ratio="16 / 9" sizes="(min-width: 64rem) 60vw, 100vw" /></div>}
+
+      <section>
+        <h2>{ar ? 'وصف المشروع' : 'Project description'}</h2>
+        <div class="prose">{p.body[lang].map((para) => <p>{para}</p>)}</div>
+      </section>
+
+      <section>
+        <h2>{ar ? 'الأهداف' : 'Objectives'}</h2>
+        <ul class="goals" role="list">
+          {p.goals[lang].map((g) => <li><Icon name="check" size={18} /> {g}</li>)}
+        </ul>
+      </section>
+    </article>
+
+    <aside class="proj__aside">
+      <section class="timeline" aria-labelledby="stage-title">
+        <h2 id="stage-title">{ar ? 'مراحل المشروع' : 'Project stages'}</h2>
+        <ol role="list">
+          {stages.map((s, i) => (
+            <li class:list={[i < currentStage && 'is-done', i === currentStage && 'is-current']} aria-current={i === currentStage ? 'step' : undefined}>
+              <span class="timeline__dot" />
+              <span>{t(`status.${s}` as UIKey)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <dl class="p-facts">
+        <div><dt>{t('label.category')}</dt><dd><Icon name={cat.icon} size={18} /> {cat.label[lang]}</dd></div>
+        <div><dt>{t('label.location')}</dt><dd>{p.location[lang]}</dd></div>
+        <div><dt>{ar ? 'الجهة المنفذة' : 'Implementing body'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
+        <div><dt>{ar ? 'المدة المتوقعة' : 'Expected duration'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
+      </dl>
+      <a class="btn btn--ghost" href={`${href(lang, 'contact')}?topic=project`}>{ar ? 'استفسار عن المشروع' : 'Ask about this project'}</a>
+    </aside>
+  </div>
+
+  <section class="section section--tint">
+    <div class="container">
+      <h2 class="more-title">{ar ? 'مشاريع أخرى' : 'Other projects'}</h2>
+      <div class="grid-auto" style="--min: 18rem">
+        {related.map((r) => <ProjectCard project={r} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .p-meta { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-block-start: var(--space-5); }
+  .p-meta__loc { display: inline-flex; gap: 0.35rem; align-items: center; font-size: var(--text-sm); color: var(--color-ink-soft); }
+  .proj { display: grid; grid-template-columns: 1fr 20rem; gap: var(--space-8); padding-block: var(--space-7) var(--space-section); align-items: start; }
+  .proj__main { display: grid; gap: var(--space-6); min-width: 0; }
+  .proj__main h2 { font-size: var(--text-xl); margin-block-end: var(--space-3); }
+  .proj__photo { border-radius: var(--radius-lg); overflow: hidden; }
+  .goals { display: grid; gap: 0.6rem; }
+  .goals li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .goals :global(svg) { flex: none; color: var(--pineal-1); margin-block-start: 0.35rem; }
+  .proj__aside { position: sticky; top: calc(var(--header-h) + 1.5rem); display: grid; gap: var(--space-5); }
+  .timeline { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+  .timeline h2 { font-size: var(--text-base); margin-block-end: var(--space-4); }
+  .timeline ol { display: grid; gap: 0; }
+  .timeline li { position: relative; display: flex; align-items: center; gap: 0.75rem; padding-block: 0.6rem; color: var(--color-ink-faint); font-weight: 500; }
+  .timeline li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 0.55rem; inset-block-start: 1.9rem; block-size: 1.2rem; inline-size: 2px; background: var(--color-line-strong); }
+  .timeline__dot { flex: none; inline-size: 1.15rem; block-size: 1.15rem; border-radius: 50%; border: 2px solid var(--color-line-strong); background: var(--color-surface); }
+  .timeline li.is-done { color: var(--color-ink-soft); }
+  .timeline li.is-done .timeline__dot { background: var(--pineal-1); border-color: var(--pineal-1); }
+  .timeline li.is-done::after { background: var(--pineal-1); }
+  .timeline li.is-current { color: var(--green-900); font-weight: 700; }
+  .timeline li.is-current .timeline__dot { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 0 4px rgb(185 167 121 / 0.25); }
+  .p-facts { display: grid; gap: 0.8rem; }
+  .p-facts dt { font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .p-facts dd { display: flex; gap: 0.4rem; align-items: center; font-size: var(--text-sm); font-weight: 600; }
+  .more-title { font-size: var(--text-xl); margin-block-end: var(--space-5); }
+  @media (max-width: 63.99rem) { .proj { grid-template-columns: 1fr; gap: var(--space-6); } .proj__aside { position: static; } }
+</style>

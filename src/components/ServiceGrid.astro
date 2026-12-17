@@ -1,0 +1,89 @@
+---
+import { href, type Locale } from '../i18n';
+import { services as allServices, type Service } from '../data/services';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Locale;
+  services?: Service[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { lang, services = allServices, headingLevel: H = 'h3' } = Astro.props;
+---
+
+<ul class="sgrid" role="list">
+  {
+    services.map((s, i) => (
+      <li class="sgrid__item" data-reveal style={`--reveal-delay: ${(i % 4) * 70}ms`}>
+        <span class="sgrid__index latin" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="sgrid__icon"><Icon name={s.icon} size={30} strokeWidth={1.4} /></span>
+        <H class="sgrid__title">
+          <a href={href(lang, `services/${s.slug}`)}>{s.title[lang]}</a>
+        </H>
+        <p class="sgrid__summary">{s.summary[lang]}</p>
+        <span class="sgrid__go" aria-hidden="true"><Icon name="arrow" size={18} directional /></span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .sgrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-block-start: 1px solid var(--color-line-strong);
+    border-inline-start: 1px solid var(--color-line);
+  }
+  .sgrid__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    border-inline-end: 1px solid var(--color-line);
+    border-block-end: 1px solid var(--color-line);
+    transition: background-color var(--duration) var(--ease);
+  }
+  .sgrid__item::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -1px;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 300ms var(--ease);
+  }
+  :global([dir='ltr']) .sgrid__item::before { transform-origin: left; }
+  .sgrid__item:hover, .sgrid__item:focus-within { background: var(--color-surface); }
+  .sgrid__item:hover::before, .sgrid__item:focus-within::before { transform: scaleX(1); }
+  .sgrid__index { position: absolute; inset-block-start: var(--space-5); inset-inline-end: var(--space-5); font-size: var(--text-xs); color: var(--aramos-1); font-weight: 600; letter-spacing: 0.06em; }
+  .sgrid__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-bg-tint);
+    color: var(--pineal-1);
+    transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+  }
+  .sgrid__item:hover .sgrid__icon { background: var(--green-900); color: var(--gold); }
+  .sgrid__title { font-size: var(--text-lg); line-height: 1.5; margin-block-start: 0.4rem; }
+  .sgrid__title a { color: var(--color-ink); text-decoration: none; }
+  .sgrid__title a::after { content: ''; position: absolute; inset: 0; }
+  .sgrid__summary { font-size: var(--text-sm); color: var(--color-ink-soft); line-height: 1.8; }
+  .sgrid__go { margin-block-start: auto; color: var(--pineal-1); opacity: 0.5; transition: opacity var(--duration), transform var(--duration) var(--ease); }
+  .sgrid__item:hover .sgrid__go { opacity: 1; transform: translateX(-4px); }
+  :global([dir='ltr']) .sgrid__item:hover .sgrid__go { transform: translateX(4px); }
+  @media (max-width: 63.99rem) { .sgrid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 35.99rem) {
+    .sgrid { grid-template-columns: 1fr; }
+    .sgrid__item { flex-direction: row; flex-wrap: wrap; align-items: center; padding: var(--space-4); gap: 0.4rem 0.9rem; }
+    .sgrid__icon { inline-size: 3rem; block-size: 3rem; }
+    .sgrid__title { flex: 1; margin: 0; font-size: var(--text-base); }
+    .sgrid__summary { flex-basis: 100%; }
+    .sgrid__go, .sgrid__index { display: none; }
+  }
+</style>

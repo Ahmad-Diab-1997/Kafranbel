@@ -1,0 +1,51 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { langPaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const ar = lang === 'ar';
+---
+
+<BaseLayout lang={lang} title={ar ? 'الخصوصية' : 'Privacy'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'الخصوصية' : 'Privacy'}
+    title={ar ? 'إشعار الخصوصية' : 'Privacy notice'}
+    lead={ar ? 'يوضّح هذا الإشعار كيف يتعامل النموذج الأولي مع بيانات الزوار. تُعتمد سياسة خصوصية رسمية من المجلس قبل إطلاق البوابة.' : 'This notice explains how the prototype handles visitor data. A formal privacy policy will be adopted by the council before launch.'}
+    crumbs={[{ label: ar ? 'الخصوصية' : 'Privacy' }]}
+  />
+  <section class="section">
+    <div class="container container--narrow prose">
+      {ar ? (
+        <>
+          <h2>ما الذي يجمعه هذا النموذج؟</h2>
+          <p>لا شيء. لا يستخدم النموذج ملفات تعريف الارتباط (الكوكيز)، ولا أدوات تحليل أو تتبّع، ولا يرسل نموذج التواصل أي بيانات إلى أي جهة.</p>
+          <h2>الخطوط والملفات</h2>
+          <p>تُستضاف الخطوط وجميع ملفات الموقع على الخادم نفسه، فلا تُحمَّل من خدمات خارجية.</p>
+          <h2>الخريطة</h2>
+          <p>لا تُحمَّل خريطة OpenStreetMap إلا عند الضغط على زر «عرض الخريطة التفاعلية». عند ذلك يتصل متصفحك بخوادم OpenStreetMap وفق سياسة الخصوصية الخاصة بها.</p>
+          <h2>الروابط الخارجية</h2>
+          <p>تنقلك روابط فيسبوك ومواقع المصادر إلى مواقع خارجية تخضع لسياسات الخصوصية الخاصة بها.</p>
+          <h2>بعد الاعتماد</h2>
+          <p>عند تفعيل نماذج الطلبات والشكاوى، ستُحدَّد البيانات التي تُجمع والغرض منها ومدة الاحتفاظ بها والجهة المسؤولة عنها في سياسة خصوصية رسمية يعتمدها المجلس.</p>
+        </>
+      ) : (
+        <>
+          <h2>What does this prototype collect?</h2>
+          <p>Nothing. The prototype uses no cookies and no analytics or tracking tools, and the contact form sends no data anywhere.</p>
+          <h2>Fonts and files</h2>
+          <p>Fonts and all site files are hosted on the same server, not loaded from third-party services.</p>
+          <h2>Map</h2>
+          <p>The OpenStreetMap map loads only when you press “Show interactive map”. Your browser then connects to OpenStreetMap’s servers under their privacy policy.</p>
+          <h2>External links</h2>
+          <p>Links to Facebook and source websites take you to external sites with their own privacy policies.</p>
+          <h2>After approval</h2>
+          <p>When request and complaint forms are activated, the data collected, its purpose, retention period and the responsible body will be set out in a formal privacy policy adopted by the council.</p>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

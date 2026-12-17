@@ -1,0 +1,133 @@
+---
+import { href, type Locale } from '../i18n';
+import { useT } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useT(lang);
+const suggestions = lang === 'ar' ? ['إنارة', 'رخص البناء', 'النفايات', 'شكوى', 'الطرق'] : ['lighting', 'permit', 'waste', 'complaint', 'roads'];
+---
+
+<dialog class="search-dialog" data-search-dialog data-index={href(lang, 'search.json').replace(/\/$/, '')} aria-labelledby="search-title">
+  <form method="dialog" class="search-dialog__box" data-search-form>
+    <div class="search-dialog__head">
+      <h2 id="search-title" class="visually-hidden">{t('search.title')}</h2>
+      <Icon name="search" size={22} />
+      <label class="visually-hidden" for="search-input">{t('search.title')}</label>
+      <input
+        id="search-input"
+        class="search-dialog__input"
+        type="search"
+        autocomplete="off"
+        placeholder={t('search.placeholder')}
+        data-search-input
+      />
+      <button class="search-dialog__close" type="button" data-search-close aria-label={t('a11y.close')}>
+        <Icon name="close" size={20} />
+      </button>
+    </div>
+
+    <div class="search-dialog__body">
+      <p class="search-dialog__status" role="status" aria-live="polite" data-search-status
+        data-msg-loading={t('search.loading')}
+        data-msg-error={t('search.error')}
+        data-msg-empty={t('search.empty')}
+        data-msg-hint={t('search.hint')}
+        data-msg-count={t('search.results')}
+      ></p>
+      <button class="btn btn--ghost search-dialog__retry" type="button" data-search-retry hidden>{t('search.retry')}</button>
+
+      <div class="search-dialog__suggest" data-search-suggest>
+        <p>{t('search.suggested')}</p>
+        <ul role="list">
+          {suggestions.map((s) => <li><button type="button" data-search-chip>{s}</button></li>)}
+        </ul>
+      </div>
+      <ul class="search-dialog__results" role="list" data-search-results></ul>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .search-dialog {
+    inline-size: min(44rem, calc(100% - 2rem));
+    max-block-size: min(40rem, calc(100% - 4rem));
+    margin: 8vh auto auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 30px 80px -20px rgb(0 28 26 / 0.5);
+    overflow: hidden;
+  }
+  .search-dialog::backdrop { background: rgb(0 28 26 / 0.55); backdrop-filter: blur(3px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .search-dialog[open] { animation: dialog-in 220ms var(--ease); }
+  }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+  .search-dialog__box { display: flex; flex-direction: column; max-block-size: inherit; }
+  .search-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-block-end: 1px solid var(--color-line);
+    color: var(--pineal-1);
+  }
+  .search-dialog__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3.25rem;
+    border: 0;
+    background: none;
+    font-size: var(--text-lg);
+    color: var(--color-ink);
+  }
+  .search-dialog__input:focus { outline: none; }
+  .search-dialog__input::-webkit-search-cancel-button { display: none; }
+  .search-dialog__close {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--color-bg-tint);
+    color: var(--color-ink);
+  }
+  .search-dialog__body { padding: 1rem 1.25rem 1.5rem; overflow-y: auto; }
+  .search-dialog__status { font-size: var(--text-sm); color: var(--color-ink-soft); }
+  .search-dialog__status:empty { display: none; }
+  .search-dialog__retry { margin-block-start: 0.75rem; min-height: 2.5rem; }
+  .search-dialog__suggest p { font-size: var(--text-xs); color: var(--color-ink-faint); margin-block-end: 0.5rem; font-weight: 600; }
+  .search-dialog__suggest ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .search-dialog__suggest button {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: var(--color-bg);
+    font-size: var(--text-sm);
+  }
+  .search-dialog__suggest button:hover { border-color: var(--pineal-1); color: var(--pineal-1); }
+  .search-dialog__results { display: grid; gap: 0.25rem; margin-block-start: 0.5rem; }
+  .search-dialog__results :global(a) {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--color-ink);
+    border-inline-start: 3px solid transparent;
+  }
+  .search-dialog__results :global(a:hover), .search-dialog__results :global(a:focus-visible) {
+    background: var(--color-bg-tint);
+    border-inline-start-color: var(--gold);
+  }
+  .search-dialog__results :global(.sr-type) { font-size: var(--text-xs); color: var(--color-accent-text); font-weight: 600; }
+  .search-dialog__results :global(.sr-title) { font-weight: 600; }
+  .search-dialog__results :global(.sr-text) { font-size: var(--text-sm); color: var(--color-ink-soft); line-height: 1.6; }
+  .search-dialog__results :global(mark) { background: var(--pineal-4); color: inherit; padding-inline: 0.1em; }
+</style>

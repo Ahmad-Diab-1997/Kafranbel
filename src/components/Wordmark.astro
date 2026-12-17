@@ -1,0 +1,75 @@
+---
+/**
+ * Typographic identity for the prototype. Deliberately NOT an emblem: the council's
+ * official emblem replaces this once supplied and authorised (see docs/design-system.md).
+ */
+import { href, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  variant?: 'default' | 'light';
+  as?: 'link' | 'div';
+}
+const { lang, variant = 'default', as = 'link' } = Astro.props;
+const Tag = as === 'link' ? 'a' : 'div';
+const primary = lang === 'ar' ? 'مجلس مدينة كفرنبل' : 'Kafranbel City Council';
+const secondary = lang === 'ar' ? 'Kafranbel City Council' : 'مجلس مدينة كفرنبل';
+---
+
+<Tag
+  class:list={['wordmark', `wordmark--${variant}`]}
+  href={as === 'link' ? href(lang) : undefined}
+  aria-label={as === 'link' ? `${primary} — ${lang === 'ar' ? 'الصفحة الرئيسية' : 'Home'}` : undefined}
+>
+  <span class="wordmark__rule" aria-hidden="true"><span></span></span>
+  <span class="wordmark__text">
+    <span class="wordmark__primary">{primary}</span>
+    <span class="wordmark__secondary" lang={lang === 'ar' ? 'en' : 'ar'}>{secondary}</span>
+  </span>
+</Tag>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 0.8rem;
+    text-decoration: none;
+    color: var(--green-900);
+  }
+  .wordmark--light { color: var(--color-on-institution); }
+  .wordmark__rule {
+    position: relative;
+    inline-size: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .wordmark__rule span {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 9px;
+    block-size: 9px;
+    background: var(--gold);
+    transform: translate(-50%, -50%) rotate(45deg);
+    box-shadow: 0 0 0 3px var(--wordmark-bg, var(--color-bg));
+  }
+  :global([dir='rtl']) .wordmark__rule span { transform: translate(50%, -50%) rotate(45deg); }
+  .wordmark__text { display: grid; align-content: center; gap: 0.1rem; }
+  .wordmark__primary {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.22rem;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .wordmark__secondary {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--color-accent-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .wordmark__secondary:lang(en) { letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.64rem; }
+  .wordmark--light .wordmark__secondary { color: var(--gold-light); }
+  :lang(en) > .wordmark__primary, .wordmark__primary:lang(en) { letter-spacing: -0.01em; }
+</style>

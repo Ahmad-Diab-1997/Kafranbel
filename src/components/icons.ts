@@ -1,0 +1,50 @@
+/**
+ * Line icon set drawn for this project on a 24×24 grid (stroke-based, 1.6px).
+ * Directional icons ("arrow", "chevron") point in the Arabic reading direction
+ * and are mirrored in English via the `.icon-dir` class.
+ */
+export const icons = {
+  building: '<path d="M4 21V8.5L12 4l8 4.5V21"/><path d="M2.5 21h19"/><path d="M8 21v-5h3v5M13 21v-5h3v5"/><path d="M7 11.5h10"/><path d="M12 7.2v.01"/>',
+  message: '<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  recycle: '<path d="M8.5 7 11 3l2.5 4"/><path d="M11 3 7.2 9.5"/><path d="M19.5 13.5 21 18h-4.6"/><path d="M21 18l-4.2-7"/><path d="M4.6 18H3l2.3-4"/><path d="M3 18h12"/><path d="M5.3 14l2-3.5"/>',
+  road: '<path d="M8 3 4 21M16 3l4 18"/><path d="M12 4v2.5M12 10v3M12 16.5V20"/>',
+  lamp: '<path d="M7 21h6"/><path d="M10 21V6.5a3.5 3.5 0 0 1 7 0"/><path d="M14 6.5h6l-1.4 3h-3.2z"/><path d="M17 12v1M19.6 11.4l.7.7"/>',
+  permit: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15h4"/><path d="m9.2 18.3 1.3 1.2 2.6-2.6"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.6A4.5 4.5 0 0 1 21 19"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  arrow: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
+  chevron: '<path d="m7 10 5 5 5-5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  phone: '<path d="M5 4h3.5l1.5 4.2-2.2 1.4a11 11 0 0 0 6.6 6.6l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin: '<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  facebook: '<path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V9a.5.5 0 0 1 .5-.5z"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+  image: '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 16-5-5-8.5 8.5"/>',
+  document: '<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5"/><path d="M9 12.5h7M9 16h7"/>',
+  water: '<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+  tree: '<path d="M12 21v-6"/><path d="M12 15c-4 0-6.5-2.4-6.5-5.5A6.5 6.5 0 0 1 12 3a6.5 6.5 0 0 1 6.5 6.5C18.5 12.6 16 15 12 15z"/><path d="M9 21h6"/>',
+  hammer: '<path d="M14.5 6.5 9 12"/><path d="M13 3.5l5 5-2.4 2.4-5-5z"/><path d="m9.5 11.5-5.8 5.8a1.4 1.4 0 0 0 2 2l5.8-5.8"/>',
+  park: '<path d="M7 20v-4"/><path d="M7 16c-2.5 0-3.8-1.5-3.8-3.5S5 7.5 7 7.5s3.8 3 3.8 5S9.5 16 7 16z"/><path d="M13 20v-5h7v5M12 15h9"/><path d="M2.5 20h19"/>',
+  city: '<path d="M3 21V10l5-3v14"/><path d="M8 21V4h8v17"/><path d="M16 21v-9l5 2.5V21"/><path d="M11 8h2M11 11h2M11 14h2"/><path d="M2 21h20"/>',
+  megaphone: '<path d="M4 10v4h3l8 4.5v-13L7 10z"/><path d="M7 14l1.2 5h2.3L9.5 14.4"/><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.01"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  layers: '<path d="m12 3.5 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16 9 4.5 9-4.5"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  access: '<circle cx="12" cy="4.8" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5"/><path d="M12 10v4.5l-3 6M12 14.5l3 6"/>',
+  plane: '<path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4.5a2 2 0 0 1 3 3l-4.5 4 .5 8L14 22l-2.5-7.5"/>',
+  wheat: '<path d="M12 21V8"/><path d="M12 8c0-2.5 1.5-4.5 1.5-4.5S15 5.5 12 8zM12 8c0-2.5-1.5-4.5-1.5-4.5S9 5.5 12 8z"/><path d="M12 12.5c2.5 0 4-2 4-2s-2-1.5-4 2zm0 0c-2.5 0-4-2-4-2s2-1.5 4 2zM12 17c2.5 0 4-2 4-2s-2-1.5-4 2zm0 0c-2.5 0-4-2-4-2s2-1.5 4 2z"/>',
+  columns: '<path d="M3 20.5h18M4 7.5h16M12 3 4 7.5h16z"/><path d="M6.5 10v8M10.5 10v8M13.5 10v8M17.5 10v8"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+} as const;
+
+export type IconName = keyof typeof icons;

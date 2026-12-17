@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+.DS_Store
+# Original (unoptimized) photographs: keep out of git, only optimized output in public/images/kafranbel is committed
+photos-source/*
+!photos-source/README.md

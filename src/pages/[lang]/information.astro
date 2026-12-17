@@ -1,0 +1,208 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Icon from '../../components/Icon.astro';
+import { href, langPaths, type L10n, type Locale } from '../../i18n';
+import { useT } from '../../i18n/ui';
+import { sortedNews } from '../../data/news';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const ar = lang === 'ar';
+
+const faq: { q: L10n; a: L10n }[] = [
+  {
+    q: { ar: 'هل هذا هو الموقع الرسمي لمجلس مدينة كفرنبل؟', en: 'Is this the official website of Kafranbel City Council?' },
+    a: { ar: 'لا. هذا نموذج أولي مستقل معروض على المجلس للنقاش والموافقة. يصبح موقعًا رسميًا فقط بعد اعتماده من المجلس وتسليم إدارة محتواه إليه.', en: 'No. This is an independent prototype presented to the council for discussion and approval. It becomes official only once the council approves it and takes over its content.' },
+  },
+  {
+    q: { ar: 'هل يمكنني تقديم طلب أو شكوى عبر الموقع الآن؟', en: 'Can I submit a request or complaint through the site now?' },
+    a: { ar: 'ليس بعد. نماذج الطلبات في هذا النموذج للعرض فقط ولا تُرسل أي بيانات. يُرجى مراجعة مبنى المجلس أو صفحته الرسمية على فيسبوك إلى حين تفعيل الخدمات.', en: 'Not yet. Request forms in this prototype are for demonstration only and send no data. Please visit the council building or its Facebook page until services are activated.' },
+  },
+  {
+    q: { ar: 'كيف أعرف أوقات الدوام وأرقام التواصل؟', en: 'How do I find opening hours and contact numbers?' },
+    a: { ar: 'تُنشر أوقات الدوام وأرقام التواصل الرسمية بعد تزويد المنصة بها من المجلس. لم تُدرج أي أرقام في هذا النموذج تجنّبًا لنشر معلومات غير دقيقة.', en: 'Official hours and contact numbers will be published once the council supplies them. None are included in this prototype to avoid publishing inaccurate information.' },
+  },
+  {
+    q: { ar: 'أعيش خارج كفرنبل، كيف أتابع أخبار المدينة؟', en: 'I live outside Kafranbel. How can I follow city news?' },
+    a: { ar: 'صُمّمت البوابة لتخدم أهل كفرنبل داخلها وخارجها. يمكن متابعة الإعلانات والأخبار والمشاريع منها، إضافةً إلى صفحة المجلس على فيسبوك.', en: 'The portal is designed for Kafranbel’s people at home and abroad. Notices, news and projects can be followed here, as well as on the council’s Facebook page.' },
+  },
+  {
+    q: { ar: 'لدي صور لكفرنبل، هل يمكن نشرها في البوابة؟', en: 'I have photographs of Kafranbel. Can they appear on the portal?' },
+    a: { ar: 'نعم، بعد موافقتك الصريحة. تُنشر الصور مع ذكر اسم صاحبها، ويمكن سحب الإذن في أي وقت.', en: 'Yes, with your explicit permission. Photos are published with the owner credited, and permission can be withdrawn at any time.' },
+  },
+  {
+    q: { ar: 'من أين جاءت المعلومات عن تاريخ المدينة وجغرافيتها؟', en: 'Where does the information about the city’s history and geography come from?' },
+    a: { ar: 'من مصادر منشورة موثّقة في صفحة «عن كفرنبل»، وتحتاج إلى مراجعة المجلس قبل النشر الرسمي.', en: 'From published sources listed on the “About Kafranbel” page, to be reviewed by the council before official publication.' },
+  },
+];
+
+const documents: { title: L10n; kind: L10n }[] = [
+  { title: { ar: 'دليل المواطن إلى الخدمات البلدية', en: 'Residents’ guide to municipal services' }, kind: { ar: 'دليل', en: 'Guide' } },
+  { title: { ar: 'نماذج الطلبات الإدارية', en: 'Administrative request forms' }, kind: { ar: 'نماذج', en: 'Forms' } },
+  { title: { ar: 'إرشادات رخص البناء والترميم', en: 'Building and restoration permit guidance' }, kind: { ar: 'إرشادات', en: 'Guidance' } },
+  { title: { ar: 'التقارير الدورية لأعمال المجلس', en: 'Periodic reports on council work' }, kind: { ar: 'تقارير', en: 'Reports' } },
+];
+
+const guidance: { icon: 'clock' | 'document' | 'people' | 'check'; text: L10n }[] = [
+  { icon: 'document', text: { ar: 'اطّلع على دليل الخدمة في البوابة قبل المراجعة لتجهيز الوثائق المطلوبة.', en: 'Read the service guide on the portal before visiting, to prepare the required documents.' } },
+  { icon: 'people', text: { ar: 'أحضر البطاقة الشخصية وصورًا عن الوثائق الأساسية.', en: 'Bring your personal ID and copies of key documents.' } },
+  { icon: 'clock', text: { ar: 'راجع خلال أوقات الدوام المعلنة من المجلس.', en: 'Visit during the opening hours announced by the council.' } },
+  { icon: 'check', text: { ar: 'احتفظ بالرقم المرجعي لطلبك أو شكواك لمتابعتها.', en: 'Keep the reference number of your request or complaint to follow it up.' } },
+];
+const notices = sortedNews.filter((n) => n.type === 'announcement').slice(0, 2);
+---
+
+<BaseLayout lang={lang} title={ar ? 'المعلومات العامة' : 'Public information'} description={ar ? 'الأسئلة الشائعة والوثائق والإعلانات العامة وإرشادات المراجعة لمجلس مدينة كفرنبل.' : 'FAQ, documents, public notices and visitor guidance for Kafranbel City Council.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'البلدية' : 'Municipality'}
+    title={ar ? 'المعلومات العامة' : 'Public information'}
+    lead={ar ? 'إجابات عن الأسئلة المتكررة، والوثائق العامة، وإرشادات عملية تسهّل على الأهالي التعامل مع المجلس.' : 'Answers to common questions, public documents and practical guidance to make dealing with the council easier.'}
+    crumbs={[{ label: ar ? 'البلدية' : 'Municipality', path: 'council' }, { label: ar ? 'المعلومات العامة' : 'Public information' }]}
+  />
+
+  <div class="container info">
+    <section id="faq" class="info__faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">{ar ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</h2>
+      <div class="faq">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>
+              <span>{f.q[lang]}</span>
+              <span class="faq__toggle" aria-hidden="true" />
+            </summary>
+            <div class="faq__answer"><p>{f.a[lang]}</p></div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <aside class="info__aside">
+      <section class="card hours" aria-labelledby="hours-title">
+        <Icon name="clock" size={26} strokeWidth={1.4} />
+        <h2 id="hours-title">{ar ? 'أوقات الدوام' : 'Opening hours'}</h2>
+        <dl>
+          <div><dt>{ar ? 'أيام الدوام' : 'Working days'}</dt><dd><span class="placeholder">{site.contact.hours[lang]}</span></dd></div>
+          <div><dt>{ar ? 'استقبال المراجعين' : 'Visitor reception'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
+        </dl>
+      </section>
+      <section class="card" aria-labelledby="guide-title">
+        <h2 id="guide-title">{ar ? 'قبل مراجعة المجلس' : 'Before visiting the council'}</h2>
+        <ul role="list" class="guide">
+          {guidance.map((g) => <li><Icon name={g.icon} size={20} /> {g.text[lang]}</li>)}
+        </ul>
+        <p class="guide__note">{ar ? 'إرشادات عامة لأغراض العرض.' : 'General guidance for presentation purposes.'}</p>
+      </section>
+    </aside>
+  </div>
+
+  <section id="documents" class="section section--tint" aria-labelledby="docs-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'الوثائق' : 'Documents'}</p>
+          <h2 id="docs-title">{ar ? 'الوثائق والنماذج العامة' : 'Public documents and forms'}</h2>
+          <p>{ar ? 'تُتاح الوثائق للتحميل بعد اعتمادها من المجلس. لا توجد ملفات منشورة في هذا النموذج.' : 'Documents will be available for download once approved by the council. No files are published in this prototype.'}</p>
+        </div>
+      </div>
+      <ul class="docs" role="list">
+        {documents.map((d) => (
+          <li>
+            <span class="docs__icon"><Icon name="document" size={24} strokeWidth={1.4} /></span>
+            <div>
+              <p class="docs__kind">{d.kind[lang]}</p>
+              <h3>{d.title[lang]}</h3>
+            </div>
+            <span class="badge badge--placeholder">{ar ? 'يُتاح بعد الاعتماد' : 'Available after approval'}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="notices-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'الإعلانات العامة' : 'Public notices'}</p>
+          <h2 id="notices-title">{ar ? 'أحدث الإعلانات' : 'Latest notices'}</h2>
+        </div>
+        <a class="link-arrow" href={href(lang, 'news#announcement')}>{ar ? 'كل الإعلانات' : 'All notices'} <Icon name="arrow" directional /></a>
+      </div>
+      <div class="notices">
+        {notices.map((n) => <NewsCard item={n} lang={lang} variant="row" />)}
+      </div>
+      <p class="info__contact">{ar ? 'لم تجد ما تبحث عنه؟' : 'Didn’t find what you were looking for?'} <a href={href(lang, 'contact')}>{t('cta.contact')}</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .info { display: grid; grid-template-columns: 1fr 22rem; gap: var(--space-8); padding-block: var(--space-7) var(--space-section); align-items: start; }
+  .info h2 { font-size: var(--text-2xl); margin-block-end: var(--space-5); }
+  .faq { border-block-start: 2px solid var(--green-900); }
+  .faq details { border-block-end: 1px solid var(--color-line); }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--pineal-1); }
+  .faq__toggle { position: relative; flex: none; inline-size: 2rem; block-size: 2rem; border-radius: 50%; border: 1px solid var(--color-line-strong); }
+  .faq__toggle::before, .faq__toggle::after { content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 0.8rem; block-size: 1.5px; background: currentColor; transform: translate(-50%, -50%); transition: transform var(--duration) var(--ease); }
+  :global([dir='rtl']) .faq__toggle::before, :global([dir='rtl']) .faq__toggle::after { transform: translate(50%, -50%); }
+  .faq__toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+  :global([dir='rtl']) .faq__toggle::after { transform: translate(50%, -50%) rotate(90deg); }
+  details[open] .faq__toggle { background: var(--green-900); color: var(--gold); border-color: var(--green-900); }
+  details[open] .faq__toggle::after { transform: translate(-50%, -50%) rotate(0); }
+  :global([dir='rtl']) details[open] .faq__toggle::after { transform: translate(50%, -50%) rotate(0); }
+  .faq__answer { padding-block-end: var(--space-5); color: var(--color-ink-soft); max-width: 44rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .faq__answer { animation: faq-in 260ms var(--ease); }
+  }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(-4px); } }
+
+  .info__aside { position: sticky; top: calc(var(--header-h) + 1.5rem); display: grid; gap: var(--space-5); }
+  .card { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+  .card h2 { font-size: var(--text-lg); margin-block-end: var(--space-4); }
+  .hours { border-block-start: 4px solid var(--gold); }
+  .hours > :global(svg) { color: var(--bronze); margin-block-end: var(--space-3); }
+  .hours dl { display: grid; gap: 0.75rem; }
+  .hours dt { font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .guide { display: grid; gap: 0.8rem; font-size: var(--text-sm); }
+  .guide li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .guide :global(svg) { flex: none; color: var(--pineal-1); margin-block-start: 0.2rem; }
+  .guide__note { margin-block-start: var(--space-4); font-size: var(--text-xs); color: var(--color-ink-faint); }
+
+  .docs { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  .docs li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); }
+  .docs__icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: var(--radius); background: var(--color-bg-tint); color: var(--bronze); }
+  .docs__kind { font-size: var(--text-xs); color: var(--color-accent-text); font-weight: 700; }
+  .docs h3 { font-size: var(--text-base); line-height: 1.5; }
+  .notices { border-block-start: 2px solid var(--green-900); max-width: 52rem; }
+  .info__contact { margin-block-start: var(--space-6); color: var(--color-ink-soft); }
+
+  @media (max-width: 63.99rem) {
+    .info { grid-template-columns: 1fr; gap: var(--space-6); }
+    .info__aside { position: static; }
+    .docs { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 35.99rem) {
+    .docs li { grid-template-columns: auto 1fr; }
+    .docs .badge { grid-column: 1 / -1; justify-self: start; }
+  }
+</style>

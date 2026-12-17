@@ -1,0 +1,81 @@
+---
+/**
+ * Privacy-friendly map: nothing is requested from OpenStreetMap until the visitor clicks.
+ * Coordinates are the verified location of Kafranbel (see data/site.ts).
+ */
+import type { Locale } from '../i18n';
+import { osm, site } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale; class?: string }
+const { lang, class: className } = Astro.props;
+const title = lang === 'ar' ? 'خريطة موقع كفرنبل' : 'Map of Kafranbel';
+const coords = `${site.coordinates.lat.toFixed(4)}° N, ${site.coordinates.lon.toFixed(4)}° E`;
+---
+
+<div class:list={['map', className]} data-map={osm.embed} data-map-title={title}>
+  <div class="map__placeholder" data-map-placeholder>
+    <span class="pattern" aria-hidden="true"></span>
+    <div class="map__card">
+      <span class="map__pin"><Icon name="pin" size={28} /></span>
+      <p class="map__place">{lang === 'ar' ? 'كفرنبل، منطقة معرة النعمان، محافظة إدلب' : 'Kafranbel, Maarrat al-Nu’man District, Idlib Governorate'}</p>
+      <p class="map__coords latin">{coords}</p>
+      <div class="map__actions">
+        <button class="btn" type="button" data-map-load>
+          <Icon name="compass" />
+          {lang === 'ar' ? 'عرض الخريطة التفاعلية' : 'Show interactive map'}
+        </button>
+        <a class="btn btn--ghost" href={osm.view} target="_blank" rel="noopener">
+          {lang === 'ar' ? 'فتح في OpenStreetMap' : 'Open in OpenStreetMap'}
+          <Icon name="external" />
+        </a>
+      </div>
+      <p class="map__note">
+        {lang === 'ar'
+          ? 'تُحمَّل الخريطة من OpenStreetMap عند الضغط فقط، حفاظًا على خصوصية الزائر.'
+          : 'The map loads from OpenStreetMap only when you click, to protect visitor privacy.'}
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .map {
+    position: relative;
+    min-height: 24rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    background: var(--coast-4);
+  }
+  .map :global(.map__frame) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+  .map__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    background:
+      radial-gradient(circle at 50% 45%, rgb(255 255 255 / 0.7), transparent 60%),
+      linear-gradient(160deg, var(--coast-4), var(--coast-3));
+    --pattern-color: #fff;
+    --pattern-opacity: 0.5;
+    --pattern-size: 84px;
+  }
+  .map__card { position: relative; display: grid; justify-items: center; gap: 0.4rem; text-align: center; max-width: 30rem; }
+  .map__pin {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    background: var(--green-900);
+    color: var(--gold);
+    box-shadow: 0 0 0 8px rgb(0 38 35 / 0.1);
+    margin-block-end: 0.5rem;
+  }
+  .map__place { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); }
+  .map__coords { font-size: var(--text-sm); color: var(--color-ink-soft); }
+  .map__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-block-start: var(--space-4); }
+  .map__note { font-size: var(--text-xs); color: var(--color-ink-soft); margin-block-start: var(--space-3); }
+</style>

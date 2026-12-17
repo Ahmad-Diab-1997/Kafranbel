@@ -1,0 +1,86 @@
+---
+import { formatDate, href, type Locale } from '../i18n';
+import { useT } from '../i18n/ui';
+import { newsTypes, type NewsItem } from '../data/news';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { hasPhoto } from '../lib/photo-files';
+
+interface Props {
+  item: NewsItem;
+  lang: Locale;
+  variant?: 'lead' | 'card' | 'row';
+  headingLevel?: 'h2' | 'h3';
+}
+const { item, lang, variant = 'card', headingLevel: H = 'h3' } = Astro.props;
+const t = useT(lang);
+const showPhoto = !!item.photo && hasPhoto(item.photo);
+const typeIcon = item.type === 'announcement' ? 'megaphone' : item.type === 'activity' ? 'people' : 'document';
+---
+
+<article class:list={['ncard', `ncard--${variant}`]}>
+  {
+    variant !== 'row' && (
+      <div class="ncard__media">
+        {showPhoto && item.photo ? (
+          <Photo id={item.photo} lang={lang} ratio={variant === 'lead' ? '16 / 10' : '16 / 9'} showCaption={false} sizes={variant === 'lead' ? '(min-width: 64rem) 55vw, 100vw' : '(min-width: 64rem) 30vw, 100vw'} />
+        ) : (
+          <div class:list={['ncard__art', `ncard__art--${item.type}`]} style={`--ratio: ${variant === 'lead' ? '16 / 10' : '16 / 9'}`} aria-hidden="true">
+            <span class="pattern" />
+            <Icon name={typeIcon} size={variant === 'lead' ? 56 : 40} strokeWidth={1.1} />
+            <span class="ncard__art-cat">{item.category[lang]}</span>
+          </div>
+        )}
+      </div>
+    )
+  }
+  <div class="ncard__body">
+    <div class="ncard__meta">
+      <span class="ncard__type">{newsTypes[item.type].label[lang]}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={item.date}>{formatDate(item.date, lang)}</time>
+      <span class="badge badge--sample">{t('label.sample')}</span>
+    </div>
+    <H class="ncard__title"><a href={href(lang, `news/${item.slug}`)}>{item.title[lang]}</a></H>
+    {variant !== 'row' && <p class="ncard__summary">{item.summary[lang]}</p>}
+  </div>
+</article>
+
+<style>
+  .ncard { position: relative; display: grid; gap: var(--space-4); align-content: start; }
+  .ncard__media { border-radius: var(--radius); overflow: hidden; }
+  .ncard__media :global(.photo) { transition: transform 600ms var(--ease); }
+  .ncard:hover .ncard__media :global(.photo) { transform: scale(1.03); }
+  .ncard__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.75rem;
+    aspect-ratio: var(--ratio);
+    background: linear-gradient(150deg, var(--aramos-3), var(--aramos-2));
+    color: #5b4f3d;
+    --pattern-color: #fff;
+    --pattern-opacity: 0.32;
+    --pattern-size: 70px;
+    transition: transform 600ms var(--ease);
+  }
+  .ncard__art :global(svg), .ncard__art-cat { position: relative; }
+  .ncard__art-cat { font-family: var(--font-display); font-weight: 600; font-size: var(--text-sm); padding: 0.15rem 0.8rem; border: 1px solid currentColor; border-radius: 999px; }
+  .ncard__art--announcement { background: linear-gradient(150deg, #4a2232, var(--mulbrys-1)); color: var(--gold-light); --pattern-color: var(--gold); --pattern-opacity: 0.14; }
+  .ncard__art--activity { background: linear-gradient(150deg, #d8efeb, #a9d8d0); color: var(--pineal-1); }
+  .ncard:hover .ncard__art { transform: scale(1.03); }
+  .ncard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .ncard__type { color: var(--color-accent-text); font-weight: 700; }
+  .ncard__meta .badge { margin-inline-start: 0.25rem; }
+  .ncard__title { font-size: var(--text-lg); line-height: 1.55; margin-block-start: 0.4rem; }
+  .ncard__title a { color: var(--color-ink); text-decoration: none; background-image: linear-gradient(var(--gold), var(--gold)); background-size: 0 1.5px; background-repeat: no-repeat; background-position: 100% 100%; transition: background-size 300ms var(--ease); }
+  :global([dir='ltr']) .ncard__title a { background-position: 0 100%; }
+  .ncard__title a::after { content: ''; position: absolute; inset: 0; }
+  .ncard:hover .ncard__title a { background-size: 100% 1.5px; }
+  .ncard__summary { font-size: var(--text-sm); color: var(--color-ink-soft); margin-block-start: 0.4rem; line-height: 1.8; }
+  .ncard--lead .ncard__title { font-size: var(--text-2xl); line-height: 1.45; }
+  .ncard--lead .ncard__summary { font-size: var(--text-base); }
+  .ncard--row { padding-block: var(--space-4); border-block-end: 1px solid var(--color-line); }
+  .ncard--row .ncard__title { font-size: var(--text-base); }
+</style>

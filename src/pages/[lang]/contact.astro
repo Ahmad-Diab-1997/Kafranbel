@@ -1,0 +1,138 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import MapEmbed from '../../components/MapEmbed.astro';
+import Icon from '../../components/Icon.astro';
+import { href, langPaths, type Locale } from '../../i18n';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const ar = lang === 'ar';
+
+const topics = [
+  { value: 'general', label: { ar: 'استفسار عام', en: 'General enquiry' } },
+  { value: 'service', label: { ar: 'خدمة بلدية', en: 'Municipal service' } },
+  { value: 'complaint', label: { ar: 'شكوى أو بلاغ', en: 'Complaint or report' } },
+  { value: 'suggestion', label: { ar: 'مقترح', en: 'Suggestion' } },
+  { value: 'project', label: { ar: 'استفسار عن مشروع', en: 'Question about a project' } },
+  { value: 'media', label: { ar: 'إعلام وصور', en: 'Media and photos' } },
+];
+const required = ar ? 'هذا الحقل مطلوب.' : 'This field is required.';
+---
+
+<BaseLayout lang={lang} title={ar ? 'تواصل معنا' : 'Contact us'} description={ar ? 'قنوات التواصل مع مجلس مدينة كفرنبل وموقع المدينة على الخريطة.' : 'Ways to contact Kafranbel City Council and the city’s location on the map.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'التواصل' : 'Contact'}
+    title={ar ? 'تواصل مع مجلس المدينة' : 'Contact the City Council'}
+    lead={ar ? 'نرحّب باستفساراتكم وملاحظاتكم ومقترحاتكم. تُستكمل بيانات التواصل الرسمية بعد تزويد المنصة بها من المجلس.' : 'Your questions, comments and suggestions are welcome. Official contact details will be completed once supplied by the council.'}
+    crumbs={[{ label: ar ? 'تواصل معنا' : 'Contact' }]}
+  />
+
+  <div class="container contact">
+    <section class="contact__info" aria-labelledby="info-title">
+      <h2 id="info-title">{ar ? 'بيانات التواصل' : 'Contact details'}</h2>
+      <ul role="list" class="cinfo">
+        <li><span class="cinfo__icon"><Icon name="pin" /></span><div><p class="cinfo__label">{ar ? 'العنوان' : 'Address'}</p><p>{site.contact.address[lang]}</p></div></li>
+        <li><span class="cinfo__icon"><Icon name="phone" /></span><div><p class="cinfo__label">{ar ? 'الهاتف' : 'Telephone'}</p><p><span class="placeholder">{site.contact.phone[lang]}</span></p></div></li>
+        <li><span class="cinfo__icon"><Icon name="mail" /></span><div><p class="cinfo__label">{ar ? 'البريد الإلكتروني' : 'Email'}</p><p><span class="placeholder">{site.contact.email[lang]}</span></p></div></li>
+        <li><span class="cinfo__icon"><Icon name="clock" /></span><div><p class="cinfo__label">{ar ? 'أوقات الدوام' : 'Opening hours'}</p><p><span class="placeholder">{site.contact.hours[lang]}</span></p></div></li>
+        <li><span class="cinfo__icon"><Icon name="facebook" /></span><div><p class="cinfo__label">{ar ? 'فيسبوك' : 'Facebook'}</p><p><a href={site.facebook} target="_blank" rel="noopener">{ar ? 'صفحة المجلس المحلي في كفرنبل' : 'Kafranbel Local Council page'}</a></p></div></li>
+      </ul>
+      <div class="notice">
+        <Icon name="info" />
+        <p>{ar ? 'لم تُدرج أرقام هواتف أو عناوين بريد رسمية في هذا النموذج تجنّبًا لنشر معلومات غير معتمدة.' : 'No official phone numbers or email addresses are included in this prototype, to avoid publishing unapproved information.'}</p>
+      </div>
+    </section>
+
+    <section class="contact__form" aria-labelledby="form-title">
+      <h2 id="form-title">{ar ? 'أرسل رسالة' : 'Send a message'}</h2>
+      <p class="form-demo"><Icon name="alert" size={18} /> {ar ? 'نموذج للعرض: لن تُرسل الرسالة ولن تُحفظ أي بيانات.' : 'Demonstration form: the message will not be sent and no data is stored.'}</p>
+
+      <form class="form" novalidate data-demo-form>
+        <div class="form__row">
+          <div class="field" data-field data-msg-required={required}>
+            <label for="f-name">{ar ? 'الاسم الكامل' : 'Full name'}</label>
+            <input class="input" id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" />
+            <p class="error" id="f-name-err" aria-live="polite"></p>
+          </div>
+          <div class="field" data-field data-msg-required={required} data-msg-format={ar ? 'يُرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.'}>
+            <label for="f-email">{ar ? 'البريد الإلكتروني' : 'Email'}</label>
+            <input class="input" id="f-email" name="email" type="email" autocomplete="email" required dir="ltr" aria-describedby="f-email-err" />
+            <p class="error" id="f-email-err" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-phone">{ar ? 'رقم الهاتف (اختياري)' : 'Phone (optional)'}</label>
+            <input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" dir="ltr" />
+          </div>
+          <div class="field" data-field data-msg-required={required}>
+            <label for="f-topic">{ar ? 'موضوع الرسالة' : 'Subject'}</label>
+            <select class="select" id="f-topic" name="topic" required aria-describedby="f-topic-err">
+              <option value="">{ar ? 'اختر الموضوع' : 'Choose a subject'}</option>
+              {topics.map((tp) => <option value={tp.value}>{tp.label[lang]}</option>)}
+            </select>
+            <p class="error" id="f-topic-err" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="field" data-field data-msg-required={required} data-msg-format={ar ? 'يُرجى كتابة عشرين حرفًا على الأقل.' : 'Please write at least 20 characters.'}>
+          <label for="f-msg">{ar ? 'نص الرسالة' : 'Message'}</label>
+          <textarea class="textarea" id="f-msg" name="message" required minlength="20" aria-describedby="f-msg-hint f-msg-err"></textarea>
+          <p class="hint" id="f-msg-hint">{ar ? 'اذكر الموقع بدقة إن كانت الرسالة تتعلق بمشكلة خدمية.' : 'Give the exact location if your message is about a service problem.'}</p>
+          <p class="error" id="f-msg-err" aria-live="polite"></p>
+        </div>
+        <div class="field field--check" data-field data-msg-required={ar ? 'يلزم الاطلاع على سياسة الخصوصية.' : 'Please confirm you have read the privacy notice.'}>
+          <div class="check">
+            <input id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-err" />
+            <label for="f-consent">{ar ? 'اطّلعت على' : 'I have read the'} <a href={href(lang, 'privacy')}>{ar ? 'سياسة الخصوصية' : 'privacy notice'}</a></label>
+          </div>
+          <p class="error" id="f-consent-err" aria-live="polite"></p>
+        </div>
+        <button class="btn" type="submit"><Icon name="mail" /> {ar ? 'معاينة الإرسال' : 'Preview sending'}</button>
+      </form>
+
+      <div class="form-result" data-form-result hidden tabindex="-1" role="status">
+        <Icon name="check" size={28} />
+        <div>
+          <h3>{ar ? 'هذا نموذج عرض — لم تُرسل رسالتك' : 'This is a demonstration — your message was not sent'}</h3>
+          <p>{ar ? 'بعد اعتماد المنصة، تصل الرسالة إلى المجلس ويحصل المرسل على رقم مرجعي لمتابعتها. لم يُرسل أي شيء ولم تُحفظ أي بيانات.' : 'Once the platform is approved, messages will reach the council and the sender will receive a reference number. Nothing was sent and no data was stored.'}</p>
+          <button class="btn btn--ghost" type="button" data-form-reset>{ar ? 'كتابة رسالة أخرى' : 'Write another message'}</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section section--tint" aria-labelledby="map-title">
+    <div class="container">
+      <h2 id="map-title" class="map-title">{ar ? 'موقع كفرنبل' : 'Kafranbel’s location'}</h2>
+      <MapEmbed lang={lang} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: var(--space-8); padding-block: var(--space-7) var(--space-section); align-items: start; }
+  .contact h2 { font-size: var(--text-2xl); margin-block-end: var(--space-5); }
+  .cinfo { display: grid; gap: var(--space-4); margin-block-end: var(--space-6); }
+  .cinfo li { display: flex; gap: var(--space-4); align-items: flex-start; padding-block-end: var(--space-4); border-block-end: 1px solid var(--color-line); }
+  .cinfo__icon { flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--green-900); color: var(--gold); }
+  .cinfo__label { font-size: var(--text-xs); color: var(--color-ink-faint); font-weight: 600; }
+  .contact__form { padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-block-start: 4px solid var(--gold); border-radius: var(--radius-lg); }
+  .form-demo { display: flex; gap: 0.5rem; align-items: center; margin-block: calc(-1 * var(--space-3)) var(--space-5); font-size: var(--text-sm); color: var(--mulbrys-2); font-weight: 600; }
+  .form { display: grid; gap: var(--space-5); }
+  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+  .form .btn { justify-self: start; }
+  .check { display: flex; gap: 0.6rem; align-items: center; }
+  .check input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--pineal-1); }
+  .check label { font-weight: 500; }
+  .form-result { display: flex; gap: var(--space-4); align-items: flex-start; margin-block-start: var(--space-5); padding: var(--space-5); border-radius: var(--radius); background: #eef7f4; border: 1px solid var(--pineal-3); }
+  .form-result > :global(svg) { flex: none; color: var(--pineal-1); }
+  .form-result h3 { font-size: var(--text-lg); }
+  .form-result p { font-size: var(--text-sm); color: var(--color-ink-soft); margin-block: 0.4rem var(--space-4); }
+  .map-title { font-size: var(--text-2xl); margin-block-end: var(--space-5); }
+  @media (max-width: 63.99rem) { .contact { grid-template-columns: 1fr; gap: var(--space-7); } }
+  @media (max-width: 35.99rem) { .form__row { grid-template-columns: 1fr; } .contact__form { padding: var(--space-5) var(--space-4); } }
+</style>

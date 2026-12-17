@@ -1,0 +1,50 @@
+---
+import { href, type Locale } from '../i18n';
+import { useT } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<div class="concept-bar" role="note">
+  <div class="container concept-bar__inner">
+    <Icon name="info" size={18} />
+    <p>
+      <span class="concept-bar__long">{t('concept.bar')}</span>
+      <span class="concept-bar__short">{t('concept.short')} — {lang === 'ar' ? 'بانتظار موافقة المجلس' : 'pending council approval'}</span>
+    </p>
+    <a href={href(lang, 'prototype')}>{t('concept.more')}</a>
+  </div>
+</div>
+
+<style>
+  .concept-bar {
+    background: var(--green-950);
+    color: var(--color-on-institution-soft);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  .concept-bar__inner {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.25rem;
+    padding-block: 0.35rem;
+  }
+  .concept-bar :global(svg) { flex: none; color: var(--gold); }
+  .concept-bar p { flex: 1; }
+  .concept-bar a {
+    flex: none;
+    color: var(--gold-light);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+  }
+  .concept-bar a:hover { color: #fff; }
+  .concept-bar__short { display: none; }
+  @media (max-width: 47.99rem) {
+    .concept-bar__long { display: none; }
+    .concept-bar__short { display: inline; }
+  }
+</style>

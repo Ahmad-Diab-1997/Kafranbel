@@ -1,0 +1,64 @@
+---
+import { href, type Locale } from '../i18n';
+import { useT } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Crumb { label: string; path?: string }
+interface Props {
+  lang: Locale;
+  title: string;
+  lead?: string;
+  eyebrow?: string;
+  crumbs?: Crumb[];
+}
+const { lang, title, lead, eyebrow, crumbs = [] } = Astro.props;
+const t = useT(lang);
+const trail: Crumb[] = [{ label: lang === 'ar' ? 'الرئيسية' : 'Home', path: '' }, ...crumbs];
+---
+
+<section class="page-hero">
+  <span class="pattern pattern--fade-start" aria-hidden="true"></span>
+  <div class="container page-hero__inner">
+    <nav aria-label={t('a11y.breadcrumb')} class="crumbs">
+      <ol role="list">
+        {
+          trail.map((c, i) => (
+            <li>
+              {c.path !== undefined && i < trail.length - 1 ? <a href={href(lang, c.path)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+              {i < trail.length - 1 && <Icon name="chevron" size={14} class="crumbs__sep" />}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {lead && <p class="page-hero__lead">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, var(--color-bg-tint), var(--color-bg));
+    border-block-end: 1px solid var(--color-line);
+    --pattern-opacity: 0.2;
+    --pattern-color: var(--aramos-2);
+    --pattern-size: 104px;
+    overflow: hidden;
+  }
+  .page-hero .pattern { z-index: -1; }
+  .page-hero__inner { padding-block: var(--space-6) var(--space-8); }
+  .page-hero h1 { font-size: var(--text-4xl); margin-block-start: var(--space-3); max-width: 22ch; }
+  :lang(en) .page-hero h1 { max-width: 26ch; }
+  .page-hero__lead { margin-block-start: var(--space-4); max-width: 42rem; font-size: var(--text-lg); color: var(--color-ink-soft); }
+  .crumbs { margin-block-end: var(--space-6); font-size: var(--text-xs); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  .crumbs li { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-ink-faint); }
+  .crumbs a { color: var(--color-ink-soft); text-decoration: none; }
+  .crumbs a:hover { color: var(--pineal-1); text-decoration: underline; }
+  .crumbs :global(.crumbs__sep) { transform: rotate(90deg); opacity: 0.6; }
+  :global([dir='ltr']) .crumbs :global(.crumbs__sep) { transform: rotate(-90deg); }
+</style>

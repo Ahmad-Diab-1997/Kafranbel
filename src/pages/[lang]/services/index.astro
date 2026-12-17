@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ServiceGrid from '../../../components/ServiceGrid.astro';
+import Icon from '../../../components/Icon.astro';
+import { href, langPaths, type Locale } from '../../../i18n';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const ar = lang === 'ar';
+
+const steps = ar
+  ? [
+      { t: 'اعرف الخدمة', d: 'اقرأ وصف الخدمة والجهة المختصة بها.' },
+      { t: 'جهّز متطلباتك', d: 'راجع قائمة ما تحتاج إليه قبل المراجعة.' },
+      { t: 'قدّم الطلب', d: 'في مبنى المجلس الآن، وعبر البوابة لاحقًا عند تفعيل الخدمات.' },
+      { t: 'تابع حتى الإنجاز', d: 'برقم مرجعي يتيح معرفة حالة الطلب.' },
+    ]
+  : [
+      { t: 'Learn about the service', d: 'Read the description and who is responsible.' },
+      { t: 'Prepare what you need', d: 'Check the list of what to bring before visiting.' },
+      { t: 'Submit your request', d: 'At the council building now, and online once services are activated.' },
+      { t: 'Track it to completion', d: 'With a reference number to check its status.' },
+    ];
+---
+
+<BaseLayout lang={lang} title={ar ? 'الخدمات البلدية' : 'Municipal services'} description={ar ? 'دليل الخدمات البلدية في كفرنبل: الخدمات الإدارية، والشكاوى، والنظافة، والطرق، والإنارة، ورخص البناء.' : 'Guide to municipal services in Kafranbel: administration, complaints, cleanliness, roads, lighting and building permits.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'دليل الخدمات' : 'Services directory'}
+    title={ar ? 'الخدمات البلدية' : 'Municipal services'}
+    lead={ar ? 'دليل موحّد لخدمات المجلس: ما تقدّمه كل خدمة، وكيف تُطلب، وما الذي ينبغي تجهيزه، والجهة المختصة بها.' : 'A single guide to the council’s services: what each one offers, how to request it, what to prepare and who is responsible.'}
+    crumbs={[{ label: ar ? 'الخدمات' : 'Services' }]}
+  >
+    <div class="notice svc-notice">
+      <Icon name="info" />
+      <p>
+        <strong>{ar ? 'تنبيه:' : 'Please note:'}</strong>{' '}
+        {ar ? 'الخدمات الإلكترونية غير مفعّلة في هذا النموذج. تعرض الصفحات طريقة تقديم كل خدمة مستقبلًا، وتُعتمد الإجراءات النهائية من المجلس.' : 'Online services are not active in this prototype. These pages show how each service could be offered; final procedures will be approved by the council.'}
+      </p>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <ServiceGrid lang={lang} headingLevel="h2" />
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">{ar ? 'رحلة المواطن' : 'Resident journey'}</p>
+          <h2 id="how-title">{ar ? 'كيف ستعمل الخدمات عبر البوابة' : 'How services will work through the portal'}</h2>
+        </div>
+      </div>
+      <ol class="journey" role="list">
+        {steps.map((s, i) => (
+          <li data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+            <span class="journey__n">{(i + 1).toLocaleString(ar ? 'ar-SY' : 'en-GB')}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="journey__cta">
+        <a class="btn" href={href(lang, 'services/complaints')}>{ar ? 'تقديم شكوى أو مقترح' : 'Make a complaint or suggestion'} <Icon name="arrow" directional /></a>
+        <a class="btn btn--ghost" href={href(lang, 'information')}>{ar ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .svc-notice { margin-block-start: var(--space-6); max-width: 46rem; }
+  .journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); counter-reset: j; }
+  .journey li { position: relative; display: grid; gap: 0.5rem; align-content: start; padding-block-start: var(--space-5); }
+  .journey li::before { content: ''; position: absolute; inset-block-start: 1.35rem; inset-inline: 3.25rem 0; height: 1px; background: var(--color-line-strong); }
+  .journey li:last-child::before { display: none; }
+  .journey__n { position: absolute; inset-block-start: 0; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--green-900); color: var(--gold); font-weight: 700; }
+  .journey h3 { margin-block-start: var(--space-6); font-size: var(--text-lg); }
+  .journey p { font-size: var(--text-sm); color: var(--color-ink-soft); }
+  .journey__cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-7); }
+  @media (max-width: 63.99rem) { .journey { grid-template-columns: repeat(2, 1fr); } .journey li::before { display: none; } }
+  @media (max-width: 35.99rem) { .journey { grid-template-columns: 1fr; } }
+</style>

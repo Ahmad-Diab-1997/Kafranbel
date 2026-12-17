@@ -1,0 +1,256 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import MapEmbed from '../../components/MapEmbed.astro';
+import { formatNumber, href, langPaths, type Locale } from '../../i18n';
+import { useT } from '../../i18n/ui';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const ar = lang === 'ar';
+const year = (y: number) => (ar ? new Intl.NumberFormat('ar-SY', { useGrouping: false }).format(y) : String(y));
+
+const facts = [
+  { label: { ar: 'المحافظة', en: 'Governorate' }, value: { ar: 'إدلب', en: 'Idlib' }, src: 1 },
+  { label: { ar: 'المنطقة', en: 'District' }, value: { ar: 'معرة النعمان', en: 'Maarrat al-Nu’man' }, src: 1 },
+  { label: { ar: 'الناحية', en: 'Subdistrict' }, value: { ar: 'ناحية كفرنبل (مركز الناحية)', en: 'Kafranbel Subdistrict (centre)' }, src: 1 },
+  { label: { ar: 'الإقليم الجغرافي', en: 'Region' }, value: { ar: 'الجزء الجنوبي من جبل الزاوية', en: 'Southern Jabal al-Zawiya' }, src: 2 },
+  { label: { ar: 'الارتفاع عن سطح البحر', en: 'Elevation' }, value: { ar: `نحو ${formatNumber(735, 'ar')} مترًا`, en: 'c. 735 m' }, src: 1 },
+  { label: { ar: 'الإحداثيات', en: 'Coordinates' }, value: { ar: `${site.coordinates.lat.toFixed(4)}° شمالًا، ${site.coordinates.lon.toFixed(4)}° شرقًا`, en: `${site.coordinates.lat.toFixed(4)}° N, ${site.coordinates.lon.toFixed(4)}° E` }, src: 1 },
+  { label: { ar: 'عدد السكان', en: 'Population' }, value: { ar: `${formatNumber(15455, 'ar')} نسمة (تعداد ${year(2004)})`, en: '15,455 (2004 census)' }, src: 3 },
+];
+
+const sources = [
+  { id: 1, title: { ar: 'ويكيبيديا الإنجليزية — Kafr Nabl', en: 'English Wikipedia — Kafr Nabl' }, url: 'https://en.wikipedia.org/wiki/Kafr_Nabl' },
+  { id: 2, title: { ar: 'ويكيبيديا العربية — كفرنبل', en: 'Arabic Wikipedia — Kafranbel' }, url: 'https://ar.wikipedia.org/wiki/%D9%83%D9%81%D8%B1%D9%86%D8%A8%D9%84' },
+  { id: 3, title: { ar: 'المكتب المركزي للإحصاء، تعداد 2004 (كما ورد في ويكيبيديا)', en: 'Central Bureau of Statistics, 2004 census (as cited by Wikipedia)' } },
+  { id: 4, title: { ar: 'Giuliani, 2007 — عن زراعة التين في كفرنبل (كما ورد في ويكيبيديا)', en: 'Giuliani, 2007 — on fig cultivation in Kafranbel (as cited by Wikipedia)' } },
+  { id: 5, title: { ar: 'Carter, 2008 — عن المدن المنسية المحيطة (كما ورد في ويكيبيديا)', en: 'Carter, 2008 — on the surrounding Dead Cities (as cited by Wikipedia)' } },
+];
+
+const toc = [
+  { id: 'place', label: { ar: 'المكان', en: 'The place' } },
+  { id: 'heritage', label: { ar: 'التاريخ والتراث', en: 'History and heritage' } },
+  { id: 'land', label: { ar: 'الأرض والزراعة', en: 'Land and farming' } },
+  { id: 'community', label: { ar: 'المجتمع', en: 'Community' } },
+  { id: 'gallery', label: { ar: 'صور من المدينة', en: 'Photographs' } },
+  { id: 'map', label: { ar: 'الخريطة', en: 'Map' } },
+  { id: 'sources', label: { ar: 'المصادر', en: 'Sources' } },
+];
+const Sup = (n: number) => n;
+---
+
+<BaseLayout lang={lang} title={ar ? 'عن كفرنبل' : 'About Kafranbel'} description={ar ? 'تعريف بمدينة كفرنبل في جبل الزاوية بمحافظة إدلب: الموقع والتاريخ والتراث والزراعة والمجتمع.' : 'An introduction to Kafranbel in Jabal al-Zawiya, Idlib Governorate: its place, history, heritage, farming and community.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'المدينة' : 'The city'}
+    title={ar ? 'كفرنبل: مدينة التين والزيتون في جبل الزاوية' : 'Kafranbel: a city of figs and olives in Jabal al-Zawiya'}
+    lead={ar ? 'مدينة في ريف إدلب الجنوبي، تحيط بها بساتين التين والزيتون ومواقع أثرية تعود إلى العصرين الروماني والبيزنطي، ويعود إليها أهلها اليوم ليعيدوا بناءها.' : 'A city in southern rural Idlib, surrounded by fig and olive orchards and archaeological sites from the Roman and Byzantine eras — and today, by residents returning to rebuild it.'}
+    crumbs={[{ label: ar ? 'عن كفرنبل' : 'About Kafranbel' }]}
+  />
+
+  <div class="container about">
+    <aside class="about__aside">
+      <nav class="toc" aria-labelledby="toc-title">
+        <p id="toc-title" class="toc__title">{t('label.onThisPage')}</p>
+        <ol role="list">
+          {toc.map((i) => <li><a href={`#${i.id}`}>{i.label[lang]}</a></li>)}
+        </ol>
+      </nav>
+      <section class="facts" aria-labelledby="facts-title">
+        <h2 id="facts-title">{ar ? 'بطاقة تعريفية' : 'Fact file'}</h2>
+        <dl>
+          {facts.map((f) => (
+            <div>
+              <dt>{f.label[lang]}</dt>
+              <dd>{f.value[lang]} <a class="ref" href={`#src-${f.src}`} aria-label={`${t('label.source')} ${f.src}`}>[{formatNumber(Sup(f.src), lang)}]</a></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </aside>
+
+    <div class="about__main">
+      <section id="place" class="block">
+        <div class="block__media"><Photo id="panorama" lang={lang} ratio="16 / 9" sizes="(min-width: 64rem) 60vw, 100vw" /></div>
+        <h2>{ar ? 'المكان' : 'The place'}</h2>
+        <div class="prose">
+          {ar ? (
+            <>
+              <p class="lead">تقع كفرنبل في المنطقة الجنوبية من جبل الزاوية، غربي مدينة معرة النعمان، على بعد نحو ثلاثين كيلومترًا جنوب مدينة إدلب. وهي مركز ناحية كفرنبل التابعة لمنطقة معرة النعمان في محافظة إدلب.</p>
+              <p>ترتفع المدينة نحو {formatNumber(735, 'ar')} مترًا عن سطح البحر، وتمتد حولها تلال كلسية تغطيها بساتين الزيتون والتين، وتتبع ناحيتَها قرى عديدة في جبل الزاوية.</p>
+            </>
+          ) : (
+            <>
+              <p class="lead">Kafranbel lies in the southern part of Jabal al-Zawiya, west of Maarrat al-Nu’man and about thirty kilometres south of the city of Idlib. It is the centre of Kafranbel Subdistrict in the Maarrat al-Nu’man District of Idlib Governorate.</p>
+              <p>The city stands at around 735 metres above sea level, among limestone hills covered with olive and fig orchards, and many villages of Jabal al-Zawiya belong to its subdistrict.</p>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section id="heritage" class="block block--split">
+        <div>
+          <h2>{ar ? 'التاريخ والتراث' : 'History and heritage'}</h2>
+          <div class="prose">
+            {ar ? (
+              <>
+                <p>تقوم كفرنبل على موقع قديم من العصر البيزنطي، وتحيط بها مواقع من «المدن المنسية» مثل البارة وسرجيلا وشنشراح، بما فيها من كنائس وبيوت حجرية ومعاصر زيتون تعود في معظمها إلى العصرين الروماني والبيزنطي.</p>
+                <p>ولا يُعرف من المصادر المنشورة تاريخٌ محدد لتأسيس البلدة الحالية. ويُنبَّه إلى عدم الخلط بين كفرنبل و«كفر نبو» الواقعة في جبل سمعان.</p>
+              </>
+            ) : (
+              <>
+                <p>Kafranbel is built on an ancient Byzantine settlement and is surrounded by “Dead Cities” sites such as al-Bara, Serjilla and Shinsharah, with churches, stone houses and olive presses dating mostly from the Roman and Byzantine periods.</p>
+                <p>Published sources give no established founding date for the present town. It should not be confused with Kafr Nabu, which lies in Jabal Sem’an.</p>
+              </>
+            )}
+          </div>
+          <p class="cite">{t('label.sources')}: <a href="#src-1">[{formatNumber(1, lang)}]</a> <a href="#src-2">[{formatNumber(2, lang)}]</a> <a href="#src-5">[{formatNumber(5, lang)}]</a></p>
+        </div>
+        <div class="block__media block__media--arch"><Photo id="heritage" lang={lang} ratio="4 / 5" sizes="(min-width: 64rem) 30vw, 100vw" /></div>
+      </section>
+
+      <section id="land" class="block block--band">
+        <span class="pattern" aria-hidden="true"></span>
+        <div class="band__icon"><Icon name="tree" size={40} strokeWidth={1.2} /></div>
+        <div>
+          <h2>{ar ? 'الأرض والزراعة' : 'Land and farming'}</h2>
+          <div class="prose">
+            {ar ? (
+              <p>كانت كفرنبل قبل الحرب أكبر منتج للتين في سوريا، إذ خُصّص لزراعته نحو {formatNumber(3700, 'ar')} هكتار، وعمل في إنتاجه وتصنيعه قرابة ستين في المئة من السكان. ويأتي الزيتون في المرتبة الثانية، ويشكّل إنتاج زيت الزيتون جزءًا من الاقتصاد الريفي للمدينة ومحيطها.</p>
+            ) : (
+              <p>Before the war, Kafranbel was Syria’s largest fig producer: about 3,700 hectares were given to fig cultivation, and some sixty per cent of the population worked in producing and processing figs. Olives are the second crop, and olive-oil production is part of the rural economy of the city and its surroundings.</p>
+            )}
+          </div>
+          <p class="cite">{t('label.sources')}: <a href="#src-1">[{formatNumber(1, lang)}]</a> <a href="#src-4">[{formatNumber(4, lang)}]</a></p>
+        </div>
+      </section>
+
+      <section id="community" class="block">
+        <h2>{ar ? 'المجتمع' : 'Community'}</h2>
+        <div class="prose">
+          {ar ? (
+            <>
+              <p>عُرفت كفرنبل على نطاق واسع منذ عام {year(2011)} بلافتاتها ورسومها المعبّرة التي حملت أصوات أهلها إلى العالم، فصارت جزءًا من ذاكرتها المدنية.</p>
+              <p>وخلال الحملة العسكرية في شمال غرب سوريا عام {year(2019)} نزح معظم سكانها، ويعود الأهالي اليوم تدريجيًا لترميم بيوتهم وإعادة الحياة إلى أسواقها ومرافقها. ويعيش كثير من أبنائها خارج المدينة وخارج سوريا، وتبقى صلتهم بها جزءًا من نسيج مجتمعها.</p>
+            </>
+          ) : (
+            <>
+              <p>Since 2011, Kafranbel has been widely known for its expressive banners and drawings, which carried its people’s voices to the world and became part of its civic memory.</p>
+              <p>During the 2019 military offensive in north-western Syria most of its inhabitants were displaced. Residents are now gradually returning to restore their homes and bring life back to its markets and facilities. Many of its people live outside the city and outside Syria, and their bond with it remains part of its community.</p>
+            </>
+          )}
+        </div>
+        <p class="cite">{t('label.sources')}: <a href="#src-1">[{formatNumber(1, lang)}]</a> <a href="#src-2">[{formatNumber(2, lang)}]</a></p>
+      </section>
+
+      <section id="gallery" class="block">
+        <h2>{ar ? 'صور من المدينة' : 'Photographs of the city'}</h2>
+        <p class="block__intro">
+          {ar ? 'هذه المواضع مخصّصة لصور حقيقية من كفرنبل. لن تُنشر أي صورة قبل الحصول على إذن صريح من مالكها، مع ذكر اسم المصوّر.' : 'These slots are reserved for real photographs of Kafranbel. No photograph will be published without explicit permission from its owner, with the photographer credited.'}
+          {' '}<a href={href(lang, 'prototype#photos')}>{ar ? 'سياسة الصور' : 'Photo policy'}</a>
+        </p>
+        <div class="mosaic">
+          <Photo id="streets" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
+          <Photo id="great-mosque" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
+          <Photo id="market" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
+          <Photo id="landscape" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
+        </div>
+      </section>
+
+      <section id="map" class="block">
+        <h2>{ar ? 'الموقع على الخريطة' : 'Location map'}</h2>
+        <MapEmbed lang={lang} />
+      </section>
+
+      <section id="sources" class="block sources">
+        <h2>{t('label.sources')}</h2>
+        <ol role="list">
+          {sources.map((s) => (
+            <li id={`src-${s.id}`}>
+              <span class="sources__n">{formatNumber(s.id, lang)}</span>
+              {s.url ? <a href={s.url} target="_blank" rel="noopener">{s.title[lang]} <Icon name="external" size={14} /></a> : <span>{s.title[lang]}</span>}
+            </li>
+          ))}
+        </ol>
+        <div class="notice">
+          <Icon name="info" />
+          <p>{ar ? 'المعلومات التاريخية والجغرافية في هذه الصفحة منقولة عن مصادر منشورة، وتحتاج إلى مراجعة المجلس وتدقيقه قبل النشر الرسمي.' : 'The historical and geographical information on this page is drawn from published sources and should be reviewed and confirmed by the council before official publication.'}</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 18rem 1fr;
+    gap: var(--space-8);
+    padding-block: var(--space-7) var(--space-section);
+    align-items: start;
+  }
+  .about__aside { position: sticky; top: calc(var(--header-h) + 1.5rem); display: grid; gap: var(--space-6); }
+  .toc__title { font-size: var(--text-xs); font-weight: 700; color: var(--color-accent-text); margin-block-end: var(--space-3); }
+  .toc ol { display: grid; gap: 0.15rem; border-inline-start: 1px solid var(--color-line-strong); }
+  .toc a { display: block; padding: 0.3rem 0.9rem; font-size: var(--text-sm); color: var(--color-ink-soft); text-decoration: none; margin-inline-start: -1px; border-inline-start: 2px solid transparent; }
+  .toc a:hover { color: var(--pineal-1); border-inline-start-color: var(--gold); }
+  .facts { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-block-start: 3px solid var(--green-900); border-radius: var(--radius); }
+  .facts h2 { font-size: var(--text-base); margin-block-end: var(--space-3); }
+  .facts dl { display: grid; gap: 0.75rem; }
+  .facts dt { font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .facts dd { font-size: var(--text-sm); font-weight: 600; }
+  .ref { font-size: 0.75em; text-decoration: none; vertical-align: super; }
+
+  .about__main { display: grid; gap: var(--space-8); min-width: 0; }
+  .block { scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .block > h2, .block h2 { font-size: var(--text-2xl); margin-block-end: var(--space-4); }
+  .block__media { border-radius: var(--radius-lg); overflow: hidden; margin-block-end: var(--space-6); }
+  .block__media--arch { border-radius: var(--radius-arch); margin: 0; }
+  .block--split { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-7); align-items: center; }
+  .block--band {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-5);
+    padding: var(--space-7) var(--space-6);
+    background: var(--green-900);
+    color: var(--color-on-institution-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    --pattern-color: var(--gold);
+    --pattern-opacity: 0.08;
+  }
+  .block--band .pattern { z-index: -1; }
+  .block--band h2 { color: var(--color-on-institution); }
+  .block--band .cite, .block--band .cite a { color: var(--gold-light); }
+  .band__icon { color: var(--gold); }
+  .block__intro { color: var(--color-ink-soft); margin-block-end: var(--space-5); max-width: 46rem; }
+  .cite { margin-block-start: var(--space-4); font-size: var(--text-xs); color: var(--color-ink-faint); }
+  .cite a { text-decoration: none; }
+  .mosaic { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  .mosaic > :global(*) { border-radius: var(--radius); }
+  .sources ol { display: grid; gap: 0.6rem; margin-block-end: var(--space-5); }
+  .sources li { display: flex; gap: 0.75rem; align-items: baseline; font-size: var(--text-sm); scroll-margin-top: calc(var(--header-h) + 2rem); }
+  .sources li:target { background: var(--pineal-4); }
+  .sources a { display: inline-flex; gap: 0.3rem; align-items: center; }
+  .sources__n { flex: none; display: inline-grid; place-items: center; inline-size: 1.6rem; block-size: 1.6rem; border-radius: 50%; background: var(--color-bg-tint); font-size: var(--text-xs); font-weight: 700; color: var(--color-accent-text); }
+
+  @media (max-width: 63.99rem) {
+    .about { grid-template-columns: 1fr; gap: var(--space-7); }
+    .about__aside { position: static; }
+    .toc { display: none; }
+    .block--split { grid-template-columns: 1fr; }
+    .block__media--arch { max-width: 22rem; }
+  }
+  @media (max-width: 35.99rem) {
+    .block--band { grid-template-columns: 1fr; padding: var(--space-6) var(--space-5); }
+    .mosaic { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Kafranbel City Portal — Design tokens
+   Palette source: Syrian visual identity portal (visual-identity.momc.gov.sy)
+   and implementation colours documented at jihat.org/visual-identity.
+   See docs/design-system.md for usage rules.
+   ========================================================================== */
+
+:root {
+  /* --- Primitive palette: official identity families ---------------------- */
+  --pineal-1: #126e70;
+  --pineal-2: #52b5ab;
+  --pineal-3: #9ee5dc;
+  --pineal-4: #d9fffa;
+
+  --aramos-1: #8c7f6d;
+  --aramos-2: #cbbba0;
+  --aramos-3: #e5dcc3;
+  --aramos-4: #f7f4f0;
+
+  --mulbrys-1: #421a2a;
+  --mulbrys-2: #705163;
+  --mulbrys-3: #896a7d;
+  --mulbrys-4: #dbc8d4;
+
+  --coast-1: #495760;
+  --coast-2: #83949b;
+  --coast-3: #bfced6;
+  --coast-4: #e7eff2;
+
+  /* --- Primitive palette: government implementation colours --------------- */
+  --gold: #b9a779;
+  --gold-light: #cbbd9b;
+  --bronze: #988561;
+  --beige: #dad6b9;
+  --green-900: #002623;
+  --green-950: #001c1a;
+
+  /* --- Semantic tokens ---------------------------------------------------- */
+  --color-bg: var(--aramos-4);
+  --color-bg-tint: #efe9dc;           /* between Aramos 3 and 4, for alternating sections */
+  --color-surface: #fffdf9;
+  --color-surface-sunk: var(--aramos-3);
+  --color-ink: #14201e;               /* body text: near-black tinted with the institutional green */
+  --color-ink-soft: var(--coast-1);   /* secondary text, 6.8:1 on --color-bg */
+  --color-ink-faint: #5d666b;         /* meta text, 4.85:1 on --color-bg-tint */
+  --color-line: rgb(140 127 109 / 0.26);
+  --color-line-strong: rgb(140 127 109 / 0.5);
+
+  --color-institution: var(--green-900);
+  --color-institution-deep: var(--green-950);
+  --color-on-institution: #f2efe6;
+  --color-on-institution-soft: rgb(242 239 230 / 0.72);
+
+  --color-accent: var(--gold);        /* decorative only on light backgrounds */
+  --color-accent-strong: var(--bronze);  /* icons, rules, markers (3:1+) */
+  --color-accent-text: #73633f;          /* bronze for small text, 4.8:1+ on all light surfaces */
+  --color-interactive: var(--pineal-1);
+  --color-interactive-hover: #0d5759;
+  --color-focus: var(--pineal-2);
+
+  --color-sample-bg: var(--mulbrys-4);
+  --color-sample-ink: var(--mulbrys-1);
+
+  --status-planned-bg: var(--coast-4);
+  --status-planned-ink: var(--coast-1);
+  --status-progress-bg: #dff3ef;
+  --status-progress-ink: var(--pineal-1);
+  --status-done-bg: #e4ecdf;
+  --status-done-ink: #2f5a3a;
+
+  /* --- Typography --------------------------------------------------------- */
+  --font-body: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: 'Noto Kufi Arabic Variable', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-latin-display: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: clamp(1.3rem, 1.1rem + 0.6vw, 1.55rem);
+  --text-2xl: clamp(1.6rem, 1.25rem + 1.2vw, 2.15rem);
+  --text-3xl: clamp(2rem, 1.45rem + 2vw, 3rem);
+  --text-4xl: clamp(2.35rem, 1.6rem + 3vw, 3.9rem);
+
+  --leading-body: 1.85;
+  --leading-heading: 1.4;
+
+  /* --- Space, radius, elevation ------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-section: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+
+  --container: 76rem;
+  --container-narrow: 48rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --radius-arch: 999px 999px 10px 10px;
+
+  --shadow-sm: 0 1px 2px rgb(0 38 35 / 0.06);
+  --shadow: 0 1px 2px rgb(0 38 35 / 0.05), 0 8px 24px -12px rgb(0 38 35 / 0.18);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration: 220ms;
+  --header-h: 4.75rem;
+}
+
+:lang(en) {
+  --leading-body: 1.7;
+  --leading-heading: 1.25;
+  --font-display: var(--font-latin-display);
+}

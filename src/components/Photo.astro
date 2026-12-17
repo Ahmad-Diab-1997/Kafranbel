@@ -1,0 +1,113 @@
+---
+/**
+ * Responsive photograph for a slot from data/photos.ts.
+ * Renders <picture> with WebP srcset when `npm run images` has produced files for the slot;
+ * otherwise a clearly labelled placeholder (never a substitute photo from elsewhere).
+ */
+import { getPhoto } from '../data/photos';
+import { availableWidths } from '../lib/photo-files';
+import { asset, type Locale } from '../i18n';
+import { useT } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  lang: Locale;
+  sizes?: string;
+  ratio?: string;
+  eager?: boolean;
+  class?: string;
+  /** Show the slot caption inside the placeholder. */
+  showCaption?: boolean;
+}
+
+const { id, lang, sizes = '(min-width: 64rem) 50vw, 100vw', ratio = '4 / 3', eager = false, class: className, showCaption = true } = Astro.props;
+const t = useT(lang);
+const slot = getPhoto(id);
+if (!slot) throw new Error(`Unknown photo slot: ${id}`);
+
+const available = availableWidths(id);
+const hasImage = available.length > 0;
+const srcset = available.map((w) => `${asset(`images/kafranbel/${slot.file}-${w}.webp`)} ${w}w`).join(', ');
+const fallback = hasImage ? asset(`images/kafranbel/${slot.file}-${available[Math.min(1, available.length - 1)]}.webp`) : '';
+---
+
+{
+  hasImage ? (
+    <figure class:list={['photo', className]} style={`--ratio: ${ratio}`}>
+      <img
+        src={fallback}
+        srcset={srcset}
+        sizes={sizes}
+        alt={slot.alt[lang]}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        decoding="async"
+      />
+      {slot.credit && <figcaption class="photo__credit">{slot.credit[lang]}</figcaption>}
+    </figure>
+  ) : (
+    <div
+      class:list={['photo', 'photo--placeholder', `tone-${slot.tone}`, className]}
+      style={`--ratio: ${ratio}`}
+      role="img"
+      aria-label={`${t('photo.pending')}: ${slot.caption[lang]} — ${t('photo.pendingNote')}`}
+    >
+      <span class="pattern" aria-hidden="true" />
+      <span class="photo__ph" aria-hidden="true">
+        <Icon name="image" size={28} />
+        {showCaption && <span class="photo__ph-title">{slot.caption[lang]}</span>}
+        <span class="photo__ph-note">{t('photo.pendingNote')}</span>
+      </span>
+    </div>
+  )
+}
+
+<style>
+  .photo {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--aramos-3);
+    margin: 0;
+  }
+  .photo img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .photo__credit {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.7rem;
+    color: #fff;
+    background: rgb(0 28 26 / 0.55);
+  }
+  .photo--placeholder {
+    display: grid;
+    place-items: center;
+    --pattern-opacity: 0.22;
+    --pattern-size: 72px;
+  }
+  .tone-sand { background: linear-gradient(160deg, var(--aramos-3), var(--aramos-2)); --pattern-color: var(--aramos-4); --ph-ink: #4c4334; }
+  .tone-pineal { background: linear-gradient(160deg, #cfe9e4, #9fd0c8); --pattern-color: #fff; --ph-ink: #0f4f50; }
+  .tone-coast { background: linear-gradient(160deg, var(--coast-4), var(--coast-3)); --pattern-color: #fff; --ph-ink: var(--coast-1); }
+  .tone-mulbrys { background: linear-gradient(160deg, #ece1e7, var(--mulbrys-4)); --pattern-color: #fff; --ph-ink: var(--mulbrys-1); }
+  .tone-green { background: linear-gradient(160deg, #0d3b37, var(--green-900)); --pattern-color: var(--gold); --ph-ink: var(--color-on-institution); }
+  .tone-green { --pattern-opacity: 0.16; }
+  .photo__ph {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    padding: 1rem;
+    text-align: center;
+    color: var(--ph-ink);
+  }
+  .photo__ph :global(svg) { opacity: 0.7; margin-block-end: 0.25rem; }
+  .photo__ph-title { font-family: var(--font-display); font-weight: 600; font-size: 1rem; line-height: 1.4; }
+  .photo__ph-note { font-size: 0.75rem; opacity: 0.8; }
+</style>

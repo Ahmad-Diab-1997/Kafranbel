@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import Icon from '../../../components/Icon.astro';
+import { formatNumber, langPaths, type Locale } from '../../../i18n';
+import { useT, type UIKey } from '../../../i18n/ui';
+import { projects, projectCategories, type ProjectCategory } from '../../../data/projects';
+
+export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const ar = lang === 'ar';
+const cats = Object.entries(projectCategories) as [ProjectCategory, (typeof projectCategories)[ProjectCategory]][];
+const statusCounts = (['planned', 'progress', 'done'] as const).map((s) => ({ s, n: projects.filter((p) => p.status === s).length }));
+---
+
+<BaseLayout lang={lang} title={ar ? 'المشاريع' : 'Projects'} description={ar ? 'عرض شفاف لمشاريع البنية التحتية والخدمات في كفرنبل: الهدف والموقع والحالة.' : 'Transparent presentation of infrastructure and service projects in Kafranbel: purpose, location and status.'}>
+  <PageHero
+    lang={lang}
+    eyebrow={ar ? 'المشاريع البلدية' : 'Municipal projects'}
+    title={ar ? 'مشاريع المدينة' : 'City projects'}
+    lead={ar ? 'صفحة واحدة لمتابعة مشاريع التأهيل والخدمات: ما المشروع، وأين يُنفَّذ، وما مرحلته الحالية.' : 'One page to follow rehabilitation and service projects: what each project is, where it takes place and what stage it has reached.'}
+    crumbs={[{ label: ar ? 'المشاريع' : 'Projects' }]}
+  >
+    <div class="notice notice--sample proj-notice">
+      <Icon name="alert" />
+      <p><strong>{t('label.sample')}:</strong> {ar ? 'جميع المشاريع المعروضة أمثلة توضيحية لطريقة العرض، وليست مشاريع فعلية للمجلس، ولا تتضمن أي أرقام أو ميزانيات.' : 'All projects shown are illustrative examples of the format. They are not actual council projects and include no figures or budgets.'}</p>
+    </div>
+    <ul class="proj-stats" role="list">
+      {statusCounts.map(({ s, n }) => (
+        <li><span class:list={['badge', `badge--${s}`]}>{t(`status.${s}` as UIKey)}</span> <strong>{formatNumber(n, lang)}</strong></li>
+      ))}
+    </ul>
+  </PageHero>
+
+  <section class="section" data-filter-scope>
+    <div class="container">
+      <div class="filters" role="group" aria-label={t('label.category')} data-filter-group>
+        <button type="button" data-filter="all" aria-pressed="true">{t('label.all')}</button>
+        {cats.map(([key, c]) => (
+          <button type="button" data-filter={key} aria-pressed="false"><Icon name={c.icon} size={18} /> {c.label[lang]}</button>
+        ))}
+      </div>
+      <p class="filters__count" aria-live="polite"><span data-filter-count>{formatNumber(projects.length, lang)}</span> {ar ? 'مشروع معروض' : 'projects shown'}</p>
+
+      <ul class="grid-auto" role="list" style="--min: 19rem">
+        {projects.map((p) => (
+          <li data-filter-item data-tags={`${p.category} ${p.status}`}>
+            <ProjectCard project={p} lang={lang} headingLevel="h2" />
+          </li>
+        ))}
+      </ul>
+      <div class="empty" data-filter-empty hidden>
+        <Icon name="layers" size={36} strokeWidth={1.2} />
+        <p>{t('label.emptyFilter')}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .proj-notice { margin-block-start: var(--space-6); max-width: 46rem; }
+  .proj-stats { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-block-start: var(--space-5); }
+  .proj-stats li { display: flex; align-items: center; gap: 0.5rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    transition: all var(--duration) var(--ease);
+  }
+  .filters button:hover { border-color: var(--pineal-1); color: var(--pineal-1); }
+  .filters button[aria-pressed='true'] { background: var(--green-900); border-color: var(--green-900); color: var(--color-on-institution); }
+  .filters button[aria-pressed='true'] :global(svg) { color: var(--gold); }
+  .filters__count { margin-block: var(--space-4) var(--space-6); font-size: var(--text-sm); color: var(--color-ink-faint); }
+  .empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-5); text-align: center; color: var(--color-ink-soft); border: 1px dashed var(--color-line-strong); border-radius: var(--radius-lg); }
+  .empty :global(svg) { color: var(--aramos-1); }
+</style>
