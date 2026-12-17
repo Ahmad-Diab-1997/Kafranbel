@@ -17,8 +17,7 @@ where it lives in code. The source of truth is `src/styles/tokens.css` for value
 
 | Not used | Why | What we used instead |
 | --- | --- | --- |
-| The Syrian national eagle | Using it as the council's logo needs authorization, and the brief forbids presenting it as such | A typographic wordmark (§4) |
-| An invented municipal emblem | Forbidden by the brief | Same wordmark |
+| An invented municipal emblem | Forbidden by the brief | The council's own emblem, as supplied (§4) |
 | The official identity textures (texture1–3.svg) | The identity portal publishes no licence or usage terms | An original khatam (8-fold star) tile (§5) |
 | Qomra typeface | Commercially licensed | IBM Plex Sans Arabic + Noto Kufi Arabic, both OFL (§3) |
 | Hayyakum Allah typeface | Licence could not be verified | Not used |
@@ -89,14 +88,17 @@ Fonts are bundled with the site and never loaded from a third-party CDN.
 
 ## 4. Wordmark
 
-`src/components/Wordmark.astro` sets the council name in the current language as the
-primary line (bold display face). The other language is a secondary line in small bronze
-type. A short gold rule ending in a diamond sits on the inline-start side.
+`src/components/Wordmark.astro` shows the council emblem on the inline-start side, then the
+council name in the current language as the primary line (bold display face) and the other
+language as a secondary line in small bronze type.
 
-* Minimum size: header size. On viewports narrower than 23 rem the secondary line is hidden.
+* Emblem: `public/images/brand/council-emblem-{96,192,512}.webp`, cut as a circle from the
+  logo file supplied by the project owner on 17 December 2026 (golden eagle, three stars,
+  skyline, bilingual name). Shown unchanged: never recolour, crop into the eagle or redraw it.
+  Formal authorisation by the council is still to be documented (`docs/image-sources.md` §2c).
+* Size: 3.25 rem in the header and footer, 2.75 rem on small phones.
 * On green, use `variant="light"`, which gives light-gold secondary text.
-* Never pair it with the national eagle or any emblem, and never stretch or recolour the
-  primary line outside the ink and light tokens.
+* Never stretch or recolour the primary line outside the ink and light tokens.
 
 ## 5. Pattern
 

@@ -4,6 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import Photo from '../../../components/Photo.astro';
 import Icon from '../../../components/Icon.astro';
+import SourceList from '../../../components/SourceList.astro';
 import { formatDate, href, locales, type Locale } from '../../../i18n';
 import { useT } from '../../../i18n/ui';
 import { newsItems, sortedNews, newsTypes, type NewsItem } from '../../../data/news';
@@ -16,7 +17,9 @@ const lang = Astro.params.lang as Locale;
 const { item } = Astro.props as { item: NewsItem };
 const t = useT(lang);
 const ar = lang === 'ar';
-const related = sortedNews.filter((n) => n.slug !== item.slug && n.type === item.type).slice(0, 3);
+const reported = !!item.sources?.length;
+// Related items stay on the same side of the real/sample divide.
+const related = sortedNews.filter((n) => n.slug !== item.slug && n.type === item.type && !!n.sources?.length === reported).slice(0, 3);
 const showPhoto = !!item.photo && hasPhoto(item.photo);
 ---
 
@@ -36,7 +39,7 @@ const showPhoto = !!item.photo && hasPhoto(item.photo);
           <span class="article__cat">{item.category[lang]}</span>
           <span aria-hidden="true">·</span>
           <time datetime={item.date}><Icon name="calendar" size={16} /> {formatDate(item.date, lang)}</time>
-          <span class="badge badge--sample">{t('label.sample')}</span>
+          {reported ? <span class="badge badge--reported">{t('label.reported')}</span> : <span class="badge badge--sample">{t('label.sample')}</span>}
         </p>
         <h1>{item.title[lang]}</h1>
         <p class="article__lead">{item.summary[lang]}</p>
@@ -44,14 +47,22 @@ const showPhoto = !!item.photo && hasPhoto(item.photo);
     </header>
 
     <div class="container container--narrow article__body">
-      <div class="notice notice--sample">
-        <Icon name="alert" />
-        <p>{t('label.sampleLong')}</p>
-      </div>
+      {reported ? (
+        <div class="notice notice--reported">
+          <Icon name="info" />
+          <p>{t('label.reportedLong')}</p>
+        </div>
+      ) : (
+        <div class="notice notice--sample">
+          <Icon name="alert" />
+          <p>{t('label.sampleLong')}</p>
+        </div>
+      )}
       {showPhoto && item.photo && <div class="article__photo"><Photo id={item.photo} lang={lang} ratio="16 / 9" eager sizes="(min-width: 48rem) 46rem, 100vw" /></div>}
       <div class="prose">
         {item.body[lang].map((p) => <p>{p}</p>)}
       </div>
+      {item.sources && <SourceList sources={item.sources} lang={lang} />}
 
       <footer class="article__foot">
         <a class="link-arrow back" href={href(lang, 'news')}><Icon name="arrow" class="back__icon" /> {ar ? 'العودة إلى الأخبار' : 'Back to news'}</a>
@@ -78,7 +89,7 @@ const showPhoto = !!item.photo && hasPhoto(item.photo);
 </BaseLayout>
 
 <style>
-  .article__head { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, var(--color-bg-tint), var(--color-bg)); border-block-end: 1px solid var(--color-line); padding-block: var(--space-6) var(--space-7); --pattern-color: var(--aramos-2); --pattern-opacity: 0.2; }
+  .article__head { position: relative; isolation: isolate; overflow: hidden; background: var(--color-bg-tint); border-block-end: 1px solid var(--color-line); padding-block: var(--space-6) var(--space-7); --pattern-color: var(--aramos-2); --pattern-opacity: 0.2; }
   .article__head .pattern { z-index: -1; }
   .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: var(--text-xs); margin-block-end: var(--space-6); }
   .crumbs a { color: var(--color-ink-soft); text-decoration: none; }

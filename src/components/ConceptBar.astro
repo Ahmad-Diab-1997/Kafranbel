@@ -13,7 +13,7 @@ const t = useT(lang);
     <Icon name="info" size={18} />
     <p>
       <span class="concept-bar__long">{t('concept.bar')}</span>
-      <span class="concept-bar__short">{t('concept.short')} — {lang === 'ar' ? 'بانتظار موافقة المجلس' : 'pending council approval'}</span>
+      <span class="concept-bar__short">{t('concept.short')}، {lang === 'ar' ? 'بانتظار موافقة المجلس' : 'pending council approval'}</span>
     </p>
     <a href={href(lang, 'prototype')}>{t('concept.more')}</a>
   </div>

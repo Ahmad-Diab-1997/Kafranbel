@@ -10,11 +10,13 @@ import { useT } from '../../i18n/ui';
 import { photos } from '../../data/photos';
 import { sortedNews } from '../../data/news';
 import { site } from '../../data/site';
+import { hasPhoto } from '../../lib/photo-files';
 
 export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
 const lang = Astro.params.lang as Locale;
 const t = useT(lang);
 const ar = lang === 'ar';
+const gallery = [...photos.filter((p) => hasPhoto(p.id)), ...photos.filter((p) => !hasPhoto(p.id))];
 const latest = sortedNews.filter((n) => n.type !== 'announcement').slice(0, 3);
 
 const videos = [
@@ -29,7 +31,7 @@ const videos = [
     lang={lang}
     eyebrow={ar ? 'المركز الإعلامي' : 'Media centre'}
     title={ar ? 'كفرنبل بالصورة والكلمة' : 'Kafranbel in pictures and words'}
-    lead={ar ? 'الأخبار، ومعرض الصور، والمقاطع المصوّرة من المدينة — موثّقة بأسماء أصحابها وبإذنهم.' : 'News, photographs and video from the city — credited to their owners and published with their permission.'}
+    lead={ar ? 'الأخبار والصور والمقاطع المصوّرة من المدينة.' : 'News, photographs and video from the city.'}
     crumbs={[{ label: ar ? 'المركز الإعلامي' : 'Media centre' }]}
   >
     <nav class="media-jump" aria-label={t('label.onThisPage')}>
@@ -45,13 +47,13 @@ const videos = [
         <div class="section-head__text">
           <p class="eyebrow">{ar ? 'معرض الصور' : 'Photo gallery'}</p>
           <h2 id="photos-title">{ar ? 'صور من كفرنبل' : 'Photographs of Kafranbel'}</h2>
-          <p>{ar ? 'خُصّص كل موضع لنوع محدد من الصور الحقيقية للمدينة. تُضاف الصور بعد الحصول على إذن صريح من أصحابها، مع ذكر اسم المصوّر.' : 'Each slot is reserved for a specific kind of real photograph of the city. Photos are added once their owners give explicit permission, with the photographer credited.'}</p>
+          <p>{ar ? 'الصور المعروضة من كفرنبل، وأسماء أصحابها وإذن نشرها قيد التوثيق قبل أي إطلاق رسمي. المواضع الفارغة في آخر المعرض بانتظار صور.' : 'The photographs show Kafranbel; their owners and publication permission are being documented before any official launch. The empty slots at the end are still waiting for photographs.'}</p>
         </div>
         <a class="link-arrow" href={href(lang, 'prototype#photos')}>{ar ? 'سياسة الصور' : 'Photo policy'} <Icon name="arrow" directional /></a>
       </div>
 
       <ul class="gallery" role="list">
-        {photos.map((p, i) => (
+        {gallery.map((p, i) => (
           <li class:list={['gallery__item', i % 5 === 0 && 'gallery__item--wide']}>
             <button type="button" data-lightbox-item data-caption={p.caption[lang]} aria-label={`${ar ? 'عرض' : 'View'}: ${p.caption[lang]}`}>
               <Photo id={p.id} lang={lang} ratio={i % 5 === 0 ? '21 / 8' : '4 / 3'} sizes="(min-width: 64rem) 33vw, 100vw" />
@@ -147,9 +149,9 @@ const videos = [
   .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin-block-end: var(--space-6); }
   .video h3 { font-size: var(--text-base); margin-block-start: var(--space-3); }
   .video__frame { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; --pattern-opacity: 0.25; --pattern-size: 60px; }
-  .video--coast .video__frame { background: linear-gradient(150deg, var(--coast-3), var(--coast-2)); --pattern-color: #fff; color: #fff; }
-  .video--green .video__frame { background: linear-gradient(150deg, #0d3b37, var(--green-900)); --pattern-color: var(--gold); --pattern-opacity: 0.12; color: var(--gold-light); }
-  .video--sand .video__frame { background: linear-gradient(150deg, var(--aramos-2), var(--aramos-1)); --pattern-color: #fff; color: #fff; }
+  .video--coast .video__frame { background: var(--coast-2); --pattern-color: #fff; color: #fff; }
+  .video--green .video__frame { background: var(--green-900); --pattern-color: var(--gold); --pattern-opacity: 0.12; color: var(--gold-light); }
+  .video--sand .video__frame { background: var(--aramos-1); --pattern-color: #fff; color: #fff; }
   .video__play { position: relative; display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; border-radius: 50%; border: 1.5px solid currentColor; }
   .video__badge { position: absolute; inset-block-start: 0.75rem; inset-inline-start: 0.75rem; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; background: rgb(0 0 0 / 0.25); color: #fff; }
 

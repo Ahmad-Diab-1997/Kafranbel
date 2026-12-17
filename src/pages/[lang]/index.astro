@@ -10,8 +10,8 @@ import NewsCard from '../../components/NewsCard.astro';
 import { formatNumber, href, langPaths, type Locale } from '../../i18n';
 import { useT } from '../../i18n/ui';
 import { services } from '../../data/services';
-import { projects } from '../../data/projects';
-import { sortedNews } from '../../data/news';
+import { sortedProjects } from '../../data/projects';
+import { sortedNews, reportedNews } from '../../data/news';
 import { site } from '../../data/site';
 import { hasPhoto } from '../../lib/photo-files';
 
@@ -23,10 +23,11 @@ const ar = lang === 'ar';
 
 const announcements = sortedNews.filter((n) => n.type === 'announcement').slice(0, 4);
 const pinned = announcements.find((n) => n.important) ?? announcements[0];
-const stories = sortedNews.filter((n) => n.type !== 'announcement');
-const [leadStory, ...moreStories] = stories;
-const featured = projects.find((p) => p.featured) ?? projects[0];
-const otherProjects = projects.filter((p) => p !== featured).slice(0, 3);
+// The homepage news block shows only real, source-backed items; samples stay on /news/.
+const [leadStory, ...moreStories] = reportedNews;
+const featured = sortedProjects.find((p) => p.featured) ?? sortedProjects[0];
+const otherProjects = sortedProjects.filter((p) => p !== featured).slice(0, 3);
+const milestones = [...reportedNews].reverse();
 const quick = services.filter((s) => s.quick);
 const heroPhoto = hasPhoto('panorama');
 
@@ -39,12 +40,6 @@ const dayMonth = (iso: string) => {
   };
 };
 
-const principles = [
-  { icon: 'eye', title: { ar: 'الشفافية', en: 'Transparency' }, text: { ar: 'نشر الإعلانات والمشاريع ومراحل تنفيذها بوضوح أمام الأهالي.', en: 'Publishing notices, projects and their progress openly.' } },
-  { icon: 'people', title: { ar: 'القرب من المواطن', en: 'Close to residents' }, text: { ar: 'قنوات مباشرة للشكاوى والمقترحات ومتابعتها حتى الإنجاز.', en: 'Direct channels for complaints and suggestions, followed through.' } },
-  { icon: 'access', title: { ar: 'الوصول للجميع', en: 'Accessible to all' }, text: { ar: 'تصميم واضح يعمل على الهواتف البسيطة ويراعي ذوي الإعاقة.', en: 'A clear design that works on basic phones and for people with disabilities.' } },
-  { icon: 'heart', title: { ar: 'الهوية المحلية', en: 'Local identity' }, text: { ar: 'منصة تعبّر عن كفرنبل وأهلها وذاكرتها ومستقبلها.', en: 'A platform that reflects Kafranbel, its people, memory and future.' } },
-] as const;
 ---
 
 <BaseLayout lang={lang}>
@@ -56,15 +51,15 @@ const principles = [
         <p class="eyebrow hero__eyebrow">{ar ? 'مجلس مدينة كفرنبل · محافظة إدلب' : 'Kafranbel City Council · Idlib Governorate'}</p>
         <h1 class="hero__title">
           {ar ? (
-            <>كفرنبل، <span>مدينةٌ نبنيها معًا</span></>
+            <>كفرنبل <span>إعلانات المجلس وخدماته وأخبار المدينة</span></>
           ) : (
-            <>Kafranbel, <span>a city we build together</span></>
+            <>Kafranbel <span>Council notices, services and city news</span></>
           )}
         </h1>
         <p class="hero__lead">
           {ar
-            ? 'منصة رقمية موحّدة تقرّب المجلس من أهالي المدينة: إعلانات موثوقة، ودليل واضح للخدمات البلدية، ومتابعة شفافة للمشاريع، ومعلومات عامة في متناول الجميع — داخل كفرنبل وخارجها.'
-            : 'One digital platform bringing the council closer to residents: reliable notices, a clear guide to municipal services, transparent project updates and public information for everyone — in Kafranbel and abroad.'}
+            ? 'يعرض هذا النموذج كيف يمكن أن تُنشر إعلانات المجلس ودليل الخدمات البلدية ومتابعة المشاريع وأخبار المدينة في موقع واحد، لأهالي كفرنبل داخلها وخارجها.'
+            : 'This prototype shows how the council’s notices, a guide to municipal services, project updates and city news could be published on one site, for people in Kafranbel and abroad.'}
         </p>
         <div class="hero__ctas">
           <a class="btn" href={href(lang, 'services')}>
@@ -143,7 +138,7 @@ const principles = [
       <div class="announcements__intro" data-reveal>
         <p class="eyebrow">{ar ? 'لوحة الإعلانات' : 'Notice board'}</p>
         <h2 id="ann-title">{ar ? 'الإعلانات والتعاميم' : 'Notices and circulars'}</h2>
-        <p>{ar ? 'الإعلانات الإدارية والتنبيهات العامة وتحديثات الخدمات، بتاريخ نشر واضح ومصدر موثوق واحد.' : 'Administrative notices, public alerts and service updates — clearly dated, from one reliable source.'}</p>
+        <p>{ar ? 'الإعلانات الإدارية والتنبيهات العامة وتحديثات الخدمات، مع تاريخ النشر والجهة المعنية.' : 'Administrative notices, public alerts and service updates, each with its publication date and the office concerned.'}</p>
         <div class="notice notice--sample">
           <Icon name="info" />
           <p>{t('label.sampleLong')}</p>
@@ -184,15 +179,12 @@ const principles = [
   <section class="section section--tint about-teaser" aria-labelledby="about-title">
     <div class="container about-teaser__grid">
       <div class="about-teaser__media" data-reveal>
-        <div class="about-teaser__photo about-teaser__photo--tall"><Photo id="architecture" lang={lang} ratio="3 / 4" sizes="(min-width: 64rem) 25vw, 50vw" /></div>
+        <div class="about-teaser__photo about-teaser__photo--tall"><Photo id="heritage-arch" lang={lang} ratio="3 / 4" sizes="(min-width: 64rem) 25vw, 50vw" /></div>
         <div class="about-teaser__photo about-teaser__photo--wide"><Photo id="agriculture" lang={lang} ratio="1 / 1" sizes="(min-width: 64rem) 20vw, 50vw" /></div>
-        <figure class="about-teaser__quote">
-          <blockquote>{ar ? 'مدينة التين والزيتون في جبل الزاوية' : 'A city of figs and olives in Jabal al-Zawiya'}</blockquote>
-        </figure>
       </div>
       <div class="about-teaser__text" data-reveal style="--reveal-delay: 120ms">
         <p class="eyebrow">{ar ? 'عن كفرنبل' : 'About Kafranbel'}</p>
-        <h2 id="about-title">{ar ? 'جذورٌ في جبل الزاوية، وأهلٌ يعيدون البناء' : 'Rooted in Jabal al-Zawiya, rebuilt by its people'}</h2>
+        <h2 id="about-title">{ar ? 'بلدة في جنوب جبل الزاوية' : 'A town in southern Jabal al-Zawiya'}</h2>
         <p>
           {ar
             ? 'تقع كفرنبل في الجزء الجنوبي من جبل الزاوية بمحافظة إدلب، غربي مدينة معرة النعمان، وهي مركز ناحية تحمل اسمها. تحيط بها مواقع من «المدن المنسية» الأثرية كالبارة وسرجيلا وشنشراح، واشتهرت بزراعة التين والزيتون.'
@@ -230,8 +222,8 @@ const principles = [
       <div class="section-head" data-reveal>
         <div class="section-head__text">
           <p class="eyebrow">{ar ? 'المشاريع' : 'Projects'}</p>
-          <h2 id="projects-title">{ar ? 'مشاريع تعيد الحياة إلى المدينة' : 'Projects bringing the city back to life'}</h2>
-          <p>{ar ? 'متابعة شفافة لمشاريع البنية التحتية والخدمات: الهدف، والموقع، والحالة، ومراحل التنفيذ. المشاريع المعروضة أمثلة توضيحية.' : 'Transparent tracking of infrastructure and service projects: purpose, location, status and progress. The projects shown are illustrative examples.'}</p>
+          <h2 id="projects-title">{ar ? 'مشاريع التأهيل والخدمات' : 'Rehabilitation and service projects'}</h2>
+          <p>{ar ? 'أعمال ترميم نفّذتها جهات أخرى في المدينة ووردت في مصادر منشورة، إلى جانب أمثلة توضيحية لطريقة عرض مشاريع المجلس. كل بطاقة تحمل وسمًا يبيّن نوعها.' : 'Repair works carried out in the city by other bodies and described in published sources, alongside illustrative examples of how council projects could be shown. Each card is labelled accordingly.'}</p>
         </div>
         <a class="link-arrow" href={href(lang, 'projects')}>{ar ? 'جميع المشاريع' : 'All projects'} <Icon name="arrow" directional /></a>
       </div>
@@ -248,7 +240,8 @@ const principles = [
       <div class="section-head" data-reveal>
         <div class="section-head__text">
           <p class="eyebrow">{ar ? 'المركز الإعلامي' : 'Media centre'}</p>
-          <h2 id="news-title">{ar ? 'أخبار المدينة وأنشطة المجلس' : 'City news and council activities'}</h2>
+          <h2 id="news-title">{ar ? 'أخبار المدينة من مصادر منشورة' : 'City news from published sources'}</h2>
+          <p>{ar ? 'ملخّصات لما نشرته وسائل إعلام ومنظمات عن كفرنبل، مع رابط المصدر الأصلي في كل خبر.' : 'Summaries of what news media and organisations have published about Kafranbel, each linking to the original source.'}</p>
         </div>
         <a class="link-arrow" href={href(lang, 'news')}>{ar ? 'كل الأخبار' : 'All news'} <Icon name="arrow" directional /></a>
       </div>
@@ -266,23 +259,24 @@ const principles = [
     </div>
   </section>
 
-  <!-- ============ PRINCIPLES ============ -->
+  <!-- ============ MILESTONES (from published reports) ============ -->
   <section class="principles" aria-labelledby="principles-title">
     <span class="pattern" aria-hidden="true"></span>
     <div class="container principles__inner">
       <div class="principles__head" data-reveal>
-        <p class="eyebrow">{ar ? 'لماذا بوابة رقمية؟' : 'Why a digital portal?'}</p>
-        <h2 id="principles-title">{ar ? 'مبادئ تقوم عليها المنصة' : 'Principles behind the platform'}</h2>
+        <p class="eyebrow">{ar ? 'من المصادر المنشورة' : 'From published sources'}</p>
+        <h2 id="principles-title">{ar ? 'كفرنبل منذ عام ٢٠٢٥' : 'Kafranbel since 2025'}</h2>
+        <p class="principles__note">{ar ? 'محطات وردت في تقارير صحفية ومنشورات منظمات، مرتّبة زمنيًا. التفاصيل والمصادر في صفحة كل خبر.' : 'Events described in press reports and by organisations, in date order. Details and sources are on each item’s page.'}</p>
       </div>
-      <ul class="principles__list" role="list">
-        {principles.map((p, i) => (
-          <li data-reveal style={`--reveal-delay: ${i * 80}ms`}>
-            <Icon name={p.icon} size={30} strokeWidth={1.3} />
-            <h3>{p.title[lang]}</h3>
-            <p>{p.text[lang]}</p>
+      <ol class="principles__list" role="list">
+        {milestones.map((m) => (
+          <li>
+            <time datetime={m.date}>{new Intl.DateTimeFormat(ar ? 'ar-SY' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(m.date))}</time>
+            <h3><a href={href(lang, `news/${m.slug}`)}>{m.title[lang]}</a></h3>
+            <p>{m.sources?.[0]?.publisher[lang]}</p>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </section>
 
@@ -292,7 +286,7 @@ const principles = [
       <div class="connect__abroad" data-reveal>
         <Icon name="plane" size={34} strokeWidth={1.3} />
         <h2>{ar ? 'لأهل كفرنبل خارج المدينة' : 'For Kafranbel’s people abroad'}</h2>
-        <p>{ar ? 'يعيش كثير من أبناء كفرنبل خارجها وخارج سوريا. تتيح البوابة لهم متابعة أخبار مدينتهم ومشاريعها، والتواصل مع مجلسها، والمساهمة في إعادة إعمارها.' : 'Many of Kafranbel’s people live outside the city and outside Syria. The portal lets them follow their city’s news and projects, contact its council and contribute to its reconstruction.'}</p>
+        <p>{ar ? 'يعيش كثير من أبناء كفرنبل خارجها وخارج سوريا. يمكنهم من هنا متابعة أخبار المدينة ومشاريعها، والتواصل مع المجلس بعد اعتماد قنوات التواصل الرسمية.' : 'Many people from Kafranbel live outside the city and outside Syria. They can follow the city’s news and projects here, and contact the council once official contact channels are confirmed.'}</p>
         <a class="btn btn--gold" href={href(lang, 'news')}>{ar ? 'تابع أخبار المدينة' : 'Follow city news'}</a>
       </div>
       <div class="connect__contact" data-reveal style="--reveal-delay: 120ms">
@@ -334,7 +328,7 @@ const principles = [
     color: var(--green-900);
     letter-spacing: -0.005em;
   }
-  .hero__title span { display: block; color: var(--pineal-1); }
+  .hero__title span { display: block; margin-block-start: 0.35rem; font-size: 0.6em; line-height: 1.45; color: var(--pineal-1); }
   :lang(en) .hero__title { letter-spacing: -0.02em; line-height: 1.12; }
   .hero__lead { margin-block-start: var(--space-5); font-size: var(--text-lg); color: var(--color-ink-soft); max-width: 36rem; }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-6); }
@@ -347,7 +341,6 @@ const principles = [
     padding-block-start: var(--space-5);
     border-block-start: 1px solid var(--color-line);
   }
-  .hero__facts div { border-inline-start: 2px solid var(--gold); padding-inline-start: var(--space-3); }
   .hero__facts dt { font-size: var(--text-xs); color: var(--color-ink-faint); }
   .hero__facts dd { font-weight: 600; color: var(--green-900); font-size: var(--text-sm); }
 
@@ -498,7 +491,7 @@ const principles = [
     border-block-end: 1px solid var(--color-line);
     transition: background-color var(--duration);
   }
-  .board__item:hover { background: linear-gradient(90deg, transparent, rgb(229 220 195 / 0.35), transparent); }
+  .board__item:hover { background: var(--color-bg-tint); }
   .board__date {
     display: grid;
     align-content: start;
@@ -599,10 +592,13 @@ const principles = [
   .principles__head h2 { color: var(--color-on-institution); font-size: var(--text-3xl); margin-block-start: var(--space-2); }
   .principles .eyebrow { color: var(--gold); }
   .principles__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-7); }
-  .principles__list li { display: grid; gap: 0.5rem; padding-block-start: var(--space-4); border-block-start: 1px solid rgb(203 189 155 / 0.3); }
-  .principles__list :global(svg) { color: var(--gold); }
-  .principles__list h3 { color: var(--color-on-institution); font-size: var(--text-lg); margin-block-start: 0.3rem; }
-  .principles__list p { font-size: var(--text-sm); line-height: 1.85; }
+  .principles__note { margin-block-start: var(--space-3); font-size: var(--text-sm); line-height: 1.85; }
+  .principles__list li { display: grid; gap: 0.3rem; align-content: start; padding-block-start: var(--space-4); border-block-start: 1px solid rgb(203 189 155 / 0.3); }
+  .principles__list time { font-size: var(--text-sm); font-weight: 600; color: var(--gold); }
+  .principles__list h3 { font-size: var(--text-lg); line-height: 1.55; }
+  .principles__list h3 a { color: var(--color-on-institution); text-decoration: none; }
+  .principles__list h3 a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .principles__list p { font-size: var(--text-xs); }
   @media (max-width: 63.99rem) { .principles__inner { grid-template-columns: 1fr; } }
   @media (max-width: 35.99rem) { .principles__list { grid-template-columns: 1fr; } }
 

@@ -20,12 +20,16 @@ const types = Object.entries(newsTypes) as [NewsType, (typeof newsTypes)[NewsTyp
     lang={lang}
     eyebrow={ar ? 'المركز الإعلامي' : 'Media centre'}
     title={ar ? 'الأخبار والإعلانات' : 'News and notices'}
-    lead={ar ? 'المصدر الموحّد لإعلانات المجلس وتعاميمه وأخبار المدينة وأنشطتها، مرتّبة من الأحدث.' : 'The single source for council notices, circulars, city news and activities — newest first.'}
+    lead={ar ? 'إعلانات المجلس وتعاميمه وأخبار المدينة وأنشطتها، مرتّبة من الأحدث.' : 'Council notices and circulars, city news and activities, newest first.'}
     crumbs={[{ label: ar ? 'الأخبار والإعلانات' : 'News and notices' }]}
   >
-    <div class="notice notice--sample news-notice">
-      <Icon name="alert" />
-      <p><strong>{t('label.sample')}:</strong> {ar ? 'جميع الأخبار والإعلانات في هذه الصفحة نماذج لأغراض العرض، ولا تمثّل قرارات أو أحداثًا فعلية.' : 'All news and notices on this page are samples for presentation and do not represent actual decisions or events.'}</p>
+    <div class="notice news-notice">
+      <Icon name="info" />
+      <p>{ar ? (
+        <>الأخبار الموسومة <strong>«{t('label.reported')}»</strong> ملخّصات لتقارير نشرتها وسائل إعلام ومنظمات، مع روابطها. أما الموسومة <strong>«{t('label.sample')}»</strong>، ومنها جميع الإعلانات والأنشطة، فنماذج لأغراض العرض ولا تمثّل قرارات أو أحداثًا فعلية.</>
+      ) : (
+        <>Items labelled <strong>“{t('label.reported')}”</strong> summarise reports published by news media and organisations, with links. Items labelled <strong>“{t('label.sample')}”</strong>, including all notices and activities, are samples for presentation and do not describe real decisions or events.</>
+      )}</p>
     </div>
   </PageHero>
 
@@ -75,7 +79,7 @@ const types = Object.entries(newsTypes) as [NewsType, (typeof newsTypes)[NewsTyp
   .filters button[aria-pressed='true'] { background: var(--green-900); border-color: var(--green-900); color: var(--color-on-institution); }
   .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-7) var(--space-6); }
   .empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-5); text-align: center; color: var(--color-ink-soft); border: 1px dashed var(--color-line-strong); border-radius: var(--radius-lg); }
-  .subscribe { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: center; margin-block-start: var(--space-8); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-inline-start: 4px solid var(--pineal-1); border-radius: var(--radius-lg); }
+  .subscribe { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: center; margin-block-start: var(--space-8); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
   .subscribe > :global(svg) { color: var(--pineal-1); }
   .subscribe h2 { font-size: var(--text-lg); }
   .subscribe p { font-size: var(--text-sm); color: var(--color-ink-soft); }

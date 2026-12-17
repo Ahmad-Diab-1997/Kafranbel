@@ -180,6 +180,7 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 }
 .badge--sample { background: var(--color-sample-bg); color: var(--color-sample-ink); }
 .badge--sample::before { content: ''; inline-size: 0.4rem; block-size: 0.4rem; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.badge--reported { background: var(--color-surface); color: var(--color-ink-soft); border: 1px solid var(--color-line-strong); }
 .badge--planned { background: var(--status-planned-bg); color: var(--status-planned-ink); }
 .badge--progress { background: var(--status-progress-bg); color: var(--status-progress-ink); }
 .badge--done { background: var(--status-done-bg); color: var(--status-done-ink); }
@@ -251,14 +252,15 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius);
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-inline-start: 4px solid var(--gold);
+  border: 1px solid var(--color-line-strong);
   font-size: var(--text-sm);
   color: var(--color-ink-soft);
 }
 .notice strong { color: var(--color-ink); }
 .notice svg { flex: none; inline-size: 1.4rem; block-size: 1.4rem; color: var(--bronze); margin-block-start: 0.2rem; }
-.notice--sample { border-inline-start-color: var(--mulbrys-2); }
+.notice--sample { background: var(--color-sample-bg); border-color: transparent; }
+.notice--reported { background: var(--color-bg-tint); }
+.notice--reported svg { color: var(--pineal-1); }
 .notice--sample svg { color: var(--mulbrys-2); }
 
 /* ---------- Forms ---------------------------------------------------------- */

@@ -6,3 +6,7 @@ dist/
 # Original (unoptimized) photographs: keep out of git, only optimized output in public/images/kafranbel is committed
 photos-source/*
 !photos-source/README.md
+# keep the empty slot folders, not their contents
+!photos-source/*/
+photos-source/*/*
+!photos-source/*/.gitkeep

@@ -5,6 +5,8 @@ import PageHero from '../../../components/PageHero.astro';
 import ProjectCard from '../../../components/ProjectCard.astro';
 import Photo from '../../../components/Photo.astro';
 import Icon from '../../../components/Icon.astro';
+import SourceList from '../../../components/SourceList.astro';
+import { hasPhoto } from '../../../lib/photo-files';
 import { href, locales, type Locale } from '../../../i18n';
 import { useT, type UIKey } from '../../../i18n/ui';
 import { projects, projectCategories, type Project } from '../../../data/projects';
@@ -19,7 +21,8 @@ const ar = lang === 'ar';
 const cat = projectCategories[p.category];
 const stages = ['planned', 'progress', 'done'] as const;
 const currentStage = stages.indexOf(p.status);
-const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
+const reported = !!p.sources?.length;
+const related = projects.filter((x) => x.slug !== p.slug && !!x.sources?.length === reported).slice(0, 3);
 ---
 
 <BaseLayout lang={lang} title={p.title[lang]} description={p.summary[lang]} type="article">
@@ -32,19 +35,26 @@ const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
   >
     <div class="p-meta">
       <span class:list={['badge', `badge--${p.status}`]}>{t(`status.${p.status}` as UIKey)}</span>
-      <span class="badge badge--sample">{t('label.sample')}</span>
+      {reported ? <span class="badge badge--reported">{t('label.reported')}</span> : <span class="badge badge--sample">{t('label.sample')}</span>}
       <span class="p-meta__loc"><Icon name="pin" size={16} /> {p.location[lang]}</span>
     </div>
   </PageHero>
 
   <div class="container proj">
     <article class="proj__main">
-      <div class="notice notice--sample">
-        <Icon name="alert" />
-        <p>{ar ? 'مشروع توضيحي لأغراض العرض، وليس مشروعًا فعليًا للمجلس. تُستبدل هذه الصفحة بمعلومات المشروع الحقيقية بعد اعتمادها.' : 'An illustrative project for presentation, not an actual council project. This page will be replaced by real project information once approved.'}</p>
-      </div>
+      {reported ? (
+        <div class="notice notice--reported">
+          <Icon name="info" />
+          <p>{t('label.reportedLong')} {ar ? 'المشروع منفّذ من الجهة المذكورة، ولا يُعرض هنا بوصفه مشروعًا للمجلس.' : 'The work is carried out by the body named on this page and is not presented here as a council project.'}</p>
+        </div>
+      ) : (
+        <div class="notice notice--sample">
+          <Icon name="alert" />
+          <p>{ar ? 'مشروع توضيحي لأغراض العرض، وليس مشروعًا فعليًا للمجلس. تُستبدل هذه الصفحة بمعلومات المشروع الحقيقية بعد اعتمادها.' : 'An illustrative project for presentation, not an actual council project. This page will be replaced by real project information once approved.'}</p>
+        </div>
+      )}
 
-      {p.photo && <div class="proj__photo"><Photo id={p.photo} lang={lang} ratio="16 / 9" sizes="(min-width: 64rem) 60vw, 100vw" /></div>}
+      {p.photo && (!reported || hasPhoto(p.photo)) && <div class="proj__photo"><Photo id={p.photo} lang={lang} ratio="16 / 9" sizes="(min-width: 64rem) 60vw, 100vw" /></div>}
 
       <section>
         <h2>{ar ? 'وصف المشروع' : 'Project description'}</h2>
@@ -52,11 +62,13 @@ const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
       </section>
 
       <section>
-        <h2>{ar ? 'الأهداف' : 'Objectives'}</h2>
+        <h2>{reported ? (ar ? 'أبرز ما ورد في المصادر' : 'Key points from the sources') : (ar ? 'الأهداف' : 'Objectives')}</h2>
         <ul class="goals" role="list">
           {p.goals[lang].map((g) => <li><Icon name="check" size={18} /> {g}</li>)}
         </ul>
       </section>
+
+      {p.sources && <SourceList sources={p.sources} lang={lang} />}
     </article>
 
     <aside class="proj__aside">
@@ -74,10 +86,14 @@ const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
       <dl class="p-facts">
         <div><dt>{t('label.category')}</dt><dd><Icon name={cat.icon} size={18} /> {cat.label[lang]}</dd></div>
         <div><dt>{t('label.location')}</dt><dd>{p.location[lang]}</dd></div>
-        <div><dt>{ar ? 'الجهة المنفذة' : 'Implementing body'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
-        <div><dt>{ar ? 'المدة المتوقعة' : 'Expected duration'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
+        <div><dt>{t('label.implementer')}</dt><dd>{p.implementer ? p.implementer[lang] : <span class="placeholder">{t('label.placeholder')}</span>}</dd></div>
+        {p.statusNote ? (
+          <div><dt>{t('label.statusAsOf')}</dt><dd>{p.statusNote[lang]}</dd></div>
+        ) : (
+          <div><dt>{ar ? 'المدة المتوقعة' : 'Expected duration'}</dt><dd><span class="placeholder">{t('label.placeholder')}</span></dd></div>
+        )}
       </dl>
-      <a class="btn btn--ghost" href={`${href(lang, 'contact')}?topic=project`}>{ar ? 'استفسار عن المشروع' : 'Ask about this project'}</a>
+      {!reported && <a class="btn btn--ghost" href={`${href(lang, 'contact')}?topic=project`}>{ar ? 'استفسار عن المشروع' : 'Ask about this project'}</a>}
     </aside>
   </div>
 

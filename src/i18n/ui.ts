@@ -6,13 +6,13 @@ export const ui = {
   'site.portal': { ar: 'بوابة مدينة كفرنبل', en: 'Kafranbel City Portal' },
   'site.place': { ar: 'كفرنبل · محافظة إدلب · سوريا', en: 'Kafranbel · Idlib Governorate · Syria' },
   'site.description': {
-    ar: 'نموذج أولي مقترح للبوابة الرقمية لمجلس مدينة كفرنبل: الإعلانات والخدمات البلدية والمشاريع والمعلومات العامة في مكان واحد.',
-    en: 'A proposed digital portal for Kafranbel City Council: announcements, municipal services, projects and public information in one place.',
+    ar: 'نموذج أولي غير رسمي لبوابة مجلس مدينة كفرنبل: الإعلانات والخدمات البلدية والمشاريع ومعلومات عن المدينة.',
+    en: 'Unofficial prototype of a portal for Kafranbel City Council: notices, municipal services, projects and information about the city.',
   },
 
   'concept.bar': {
-    ar: 'نموذج أولي مقترح وغير رسمي — معروض على مجلس مدينة كفرنبل بانتظار الموافقة. المحتوى التجريبي موسوم بوضوح.',
-    en: 'Unofficial concept prototype — presented to Kafranbel City Council, pending approval. Sample content is clearly labelled.',
+    ar: 'نموذج أولي غير رسمي، معروض على مجلس مدينة كفرنبل بانتظار الموافقة. المحتوى التجريبي موسوم بوضوح.',
+    en: 'Unofficial concept prototype, presented to Kafranbel City Council and pending approval. Sample content is clearly labelled.',
   },
   'concept.more': { ar: 'عن هذا النموذج', en: 'About this prototype' },
   'concept.short': { ar: 'نموذج أولي مقترح', en: 'Concept prototype' },
@@ -51,7 +51,12 @@ export const ui = {
   'cta.contact': { ar: 'تواصل معنا', en: 'Contact us' },
 
   'label.sample': { ar: 'محتوى تجريبي', en: 'Sample content' },
-  'label.sampleLong': { ar: 'محتوى تجريبي لأغراض العرض فقط — ليس قرارًا أو إعلانًا صادرًا عن المجلس.', en: 'Sample content for demonstration only — not a decision or announcement issued by the council.' },
+  'label.sampleLong': { ar: 'محتوى تجريبي لأغراض العرض فقط، وليس قرارًا أو إعلانًا صادرًا عن المجلس.', en: 'Sample content for demonstration only. It is not a decision or notice issued by the council.' },
+  'label.reported': { ar: 'عن مصدر منشور', en: 'Published report' },
+  'label.reportedLong': { ar: 'ملخّص تحريري أُعدّ لهذا النموذج عن المصادر المذكورة في أسفل الصفحة. ليس بيانًا صادرًا عن المجلس، والأرقام والتصريحات منسوبة إلى أصحابها.', en: 'An editorial summary prepared for this prototype from the sources listed at the end of the page. It is not a statement by the council; figures and quotes are attributed to the people who gave them.' },
+  'label.publishedOn': { ar: 'نُشر في', en: 'Published' },
+  'label.implementer': { ar: 'الجهة المنفّذة', en: 'Carried out by' },
+  'label.statusAsOf': { ar: 'حداثة المعلومة', en: 'Status as of' },
   'label.placeholder': { ar: 'بانتظار التزويد من المجلس', en: 'Awaiting information from the council' },
   'label.category': { ar: 'التصنيف', en: 'Category' },
   'label.status': { ar: 'الحالة', en: 'Status' },
@@ -73,8 +78,8 @@ export const ui = {
   'photo.illustration': { ar: 'رسم توضيحي مؤقت', en: 'Temporary illustration' },
 
   'footer.about': {
-    ar: 'منصة رقمية مقترحة تجمع إعلانات المجلس وخدماته ومشاريعه ومعلوماته العامة، لأهالي كفرنبل داخل المدينة وخارجها.',
-    en: 'A proposed digital platform bringing together the council’s announcements, services, projects and public information for the people of Kafranbel, at home and abroad.',
+    ar: 'نموذج مقترح لموقع يجمع إعلانات المجلس وخدماته ومشاريعه، لأهالي كفرنبل داخل المدينة وخارجها.',
+    en: 'A proposed website for the council’s notices, services and projects, for people from Kafranbel at home and abroad.',
   },
   'footer.explore': { ar: 'تصفّح', en: 'Explore' },
   'footer.services': { ar: 'الخدمات', en: 'Services' },
@@ -82,7 +87,7 @@ export const ui = {
   'footer.follow': { ar: 'صفحة المجلس على فيسبوك', en: 'Council page on Facebook' },
   'footer.privacy': { ar: 'الخصوصية', en: 'Privacy' },
   'footer.prototype': { ar: 'عن النموذج', en: 'About the prototype' },
-  'footer.copyright': { ar: 'مقترح مستقل لبوابة مجلس مدينة كفرنبل. جميع الحقوق محفوظة لأصحابها.', en: 'Independent proposal for the Kafranbel City Council portal. All rights reserved by their respective owners.' },
+  'footer.copyright': { ar: 'مقترح مستقل لبوابة مجلس مدينة كفرنبل. حقوق المواد المقتبسة محفوظة لأصحابها.', en: 'Independent proposal for a Kafranbel City Council portal. Quoted material remains the property of its owners.' },
   'footer.notice': {
     ar: 'هذا الموقع نموذج أولي مستقل للعرض والمناقشة، وليس الموقع الرسمي لمجلس مدينة كفرنبل ولا يمثّل أي جهة حكومية قبل اعتماده.',
     en: 'This site is an independent prototype for presentation and discussion. It is not the official website of Kafranbel City Council and does not represent any government body before approval.',

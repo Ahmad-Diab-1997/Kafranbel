@@ -97,7 +97,7 @@ const required = ar ? 'هذا الحقل مطلوب.' : 'This field is required.
       <div class="form-result" data-form-result hidden tabindex="-1" role="status">
         <Icon name="check" size={28} />
         <div>
-          <h3>{ar ? 'هذا نموذج عرض — لم تُرسل رسالتك' : 'This is a demonstration — your message was not sent'}</h3>
+          <h3>{ar ? 'هذا نموذج للعرض، ولم تُرسل رسالتك' : 'This is a demonstration. Your message was not sent'}</h3>
           <p>{ar ? 'بعد اعتماد المنصة، تصل الرسالة إلى المجلس ويحصل المرسل على رقم مرجعي لمتابعتها. لم يُرسل أي شيء ولم تُحفظ أي بيانات.' : 'Once the platform is approved, messages will reach the council and the sender will receive a reference number. Nothing was sent and no data was stored.'}</p>
           <button class="btn btn--ghost" type="button" data-form-reset>{ar ? 'كتابة رسالة أخرى' : 'Write another message'}</button>
         </div>

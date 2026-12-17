@@ -61,7 +61,7 @@ const year = 2026;
 
   <div class="site-footer__bottom">
     <div class="container site-footer__bottom-inner">
-      <p>© {lang === 'ar' ? new Intl.NumberFormat('ar-SY', { useGrouping: false }).format(year) : year} — {t('footer.copyright')}</p>
+      <p>© {lang === 'ar' ? new Intl.NumberFormat('ar-SY', { useGrouping: false }).format(year) : year}. {t('footer.copyright')}</p>
       <ul role="list">
         <li><a href={href(lang, 'privacy')}>{t('footer.privacy')}</a></li>
         <li><a href={href(lang, 'prototype')}>{t('footer.prototype')}</a></li>

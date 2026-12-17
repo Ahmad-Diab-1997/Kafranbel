@@ -6,7 +6,7 @@ import ProjectCard from '../../../components/ProjectCard.astro';
 import Icon from '../../../components/Icon.astro';
 import { formatNumber, langPaths, type Locale } from '../../../i18n';
 import { useT, type UIKey } from '../../../i18n/ui';
-import { projects, projectCategories, type ProjectCategory } from '../../../data/projects';
+import { projects, sortedProjects, projectCategories, type ProjectCategory } from '../../../data/projects';
 
 export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
 const lang = Astro.params.lang as Locale;
@@ -16,7 +16,7 @@ const cats = Object.entries(projectCategories) as [ProjectCategory, (typeof proj
 const statusCounts = (['planned', 'progress', 'done'] as const).map((s) => ({ s, n: projects.filter((p) => p.status === s).length }));
 ---
 
-<BaseLayout lang={lang} title={ar ? 'المشاريع' : 'Projects'} description={ar ? 'عرض شفاف لمشاريع البنية التحتية والخدمات في كفرنبل: الهدف والموقع والحالة.' : 'Transparent presentation of infrastructure and service projects in Kafranbel: purpose, location and status.'}>
+<BaseLayout lang={lang} title={ar ? 'المشاريع' : 'Projects'} description={ar ? 'مشاريع التأهيل والخدمات في كفرنبل: الهدف والموقع والحالة والجهة المنفّذة.' : 'Rehabilitation and service projects in Kafranbel: purpose, location, status and who carries them out.'}>
   <PageHero
     lang={lang}
     eyebrow={ar ? 'المشاريع البلدية' : 'Municipal projects'}
@@ -24,9 +24,13 @@ const statusCounts = (['planned', 'progress', 'done'] as const).map((s) => ({ s,
     lead={ar ? 'صفحة واحدة لمتابعة مشاريع التأهيل والخدمات: ما المشروع، وأين يُنفَّذ، وما مرحلته الحالية.' : 'One page to follow rehabilitation and service projects: what each project is, where it takes place and what stage it has reached.'}
     crumbs={[{ label: ar ? 'المشاريع' : 'Projects' }]}
   >
-    <div class="notice notice--sample proj-notice">
-      <Icon name="alert" />
-      <p><strong>{t('label.sample')}:</strong> {ar ? 'جميع المشاريع المعروضة أمثلة توضيحية لطريقة العرض، وليست مشاريع فعلية للمجلس، ولا تتضمن أي أرقام أو ميزانيات.' : 'All projects shown are illustrative examples of the format. They are not actual council projects and include no figures or budgets.'}</p>
+    <div class="notice proj-notice">
+      <Icon name="info" />
+      <p>{ar ? (
+        <>المشاريع الموسومة <strong>«{t('label.reported')}»</strong> أعمال حقيقية تنفّذها جهات أخرى، ورد ذكرها في مصادر منشورة مرفقة بكل مشروع. أما المشاريع الموسومة <strong>«{t('label.sample')}»</strong> فأمثلة توضيحية لطريقة العرض، وليست مشاريع فعلية للمجلس ولا تتضمن أرقامًا أو ميزانيات.</>
+      ) : (
+        <>Projects labelled <strong>“{t('label.reported')}”</strong> are real works carried out by other bodies and described in published sources linked on each page. Projects labelled <strong>“{t('label.sample')}”</strong> are illustrative examples of the format; they are not actual council projects and include no figures or budgets.</>
+      )}</p>
     </div>
     <ul class="proj-stats" role="list">
       {statusCounts.map(({ s, n }) => (
@@ -46,7 +50,7 @@ const statusCounts = (['planned', 'progress', 'done'] as const).map((s) => ({ s,
       <p class="filters__count" aria-live="polite"><span data-filter-count>{formatNumber(projects.length, lang)}</span> {ar ? 'مشروع معروض' : 'projects shown'}</p>
 
       <ul class="grid-auto" role="list" style="--min: 19rem">
-        {projects.map((p) => (
+        {sortedProjects.map((p) => (
           <li data-filter-item data-tags={`${p.category} ${p.status}`}>
             <ProjectCard project={p} lang={lang} headingLevel="h2" />
           </li>

@@ -51,7 +51,7 @@ const fallback = hasImage ? asset(`images/kafranbel/${slot.file}-${available[Mat
       class:list={['photo', 'photo--placeholder', `tone-${slot.tone}`, className]}
       style={`--ratio: ${ratio}`}
       role="img"
-      aria-label={`${t('photo.pending')}: ${slot.caption[lang]} — ${t('photo.pendingNote')}`}
+      aria-label={`${t('photo.pending')}: ${slot.caption[lang]}. ${t('photo.pendingNote')}`}
     >
       <span class="pattern" aria-hidden="true" />
       <span class="photo__ph" aria-hidden="true">
@@ -91,12 +91,14 @@ const fallback = hasImage ? asset(`images/kafranbel/${slot.file}-${available[Mat
     place-items: center;
     --pattern-opacity: 0.22;
     --pattern-size: 72px;
+    outline: 1px dashed color-mix(in srgb, var(--ph-ink) 35%, transparent);
+    outline-offset: -0.6rem;
   }
-  .tone-sand { background: linear-gradient(160deg, var(--aramos-3), var(--aramos-2)); --pattern-color: var(--aramos-4); --ph-ink: #4c4334; }
-  .tone-pineal { background: linear-gradient(160deg, #cfe9e4, #9fd0c8); --pattern-color: #fff; --ph-ink: #0f4f50; }
-  .tone-coast { background: linear-gradient(160deg, var(--coast-4), var(--coast-3)); --pattern-color: #fff; --ph-ink: var(--coast-1); }
-  .tone-mulbrys { background: linear-gradient(160deg, #ece1e7, var(--mulbrys-4)); --pattern-color: #fff; --ph-ink: var(--mulbrys-1); }
-  .tone-green { background: linear-gradient(160deg, #0d3b37, var(--green-900)); --pattern-color: var(--gold); --ph-ink: var(--color-on-institution); }
+  .tone-sand { background: var(--aramos-3); --pattern-color: var(--aramos-4); --ph-ink: #4c4334; }
+  .tone-pineal { background: #d8efeb; --pattern-color: #fff; --ph-ink: #0f4f50; }
+  .tone-coast { background: var(--coast-4); --pattern-color: #fff; --ph-ink: var(--coast-1); }
+  .tone-mulbrys { background: #efe5ea; --pattern-color: #fff; --ph-ink: var(--mulbrys-1); }
+  .tone-green { background: var(--green-900); --pattern-color: var(--gold); --ph-ink: var(--color-on-institution); }
   .tone-green { --pattern-opacity: 0.16; }
   .photo__ph {
     position: relative;

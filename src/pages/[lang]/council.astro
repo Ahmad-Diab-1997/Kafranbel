@@ -33,7 +33,7 @@ const departments: { icon: IconName; name: L10n; text: L10n }[] = [
 ];
 
 const channels: { icon: IconName; title: L10n; text: L10n; href?: string; external?: boolean }[] = [
-  { icon: 'globe', title: { ar: 'البوابة الإلكترونية', en: 'The portal' }, text: { ar: 'المصدر الموحّد للإعلانات والخدمات والمعلومات العامة.', en: 'The single source for notices, services and public information.' }, href: href(lang, 'news') },
+  { icon: 'globe', title: { ar: 'البوابة الإلكترونية', en: 'The portal' }, text: { ar: 'الإعلانات ودليل الخدمات والمعلومات العامة (بعد الاعتماد).', en: 'Notices, the services guide and public information (once approved).' }, href: href(lang, 'news') },
   { icon: 'facebook', title: { ar: 'صفحة المجلس على فيسبوك', en: 'Council Facebook page' }, text: { ar: 'متابعة يومية للأخبار والأنشطة.', en: 'Daily news and activities.' }, href: site.facebook, external: true },
   { icon: 'message', title: { ar: 'الشكاوى والمقترحات', en: 'Complaints and suggestions' }, text: { ar: 'قناة مخصّصة مع رقم مرجعي للمتابعة.', en: 'A dedicated channel with a reference number.' }, href: href(lang, 'services/complaints') },
   { icon: 'building', title: { ar: 'مراجعة مبنى المجلس', en: 'Visiting the council' }, text: { ar: 'خلال أوقات الدوام التي يحددها المجلس.', en: 'During opening hours set by the council.' }, href: href(lang, 'contact') },
@@ -102,7 +102,7 @@ const channels: { icon: IconName; title: L10n; text: L10n; href?: string; extern
           <p class="eyebrow">{ar ? 'الأقسام' : 'Departments'}</p>
           <h2 id="dep-title">{ar ? 'الأقسام الإدارية ومجالات عملها' : 'Departments and their remit'}</h2>
         </div>
-        <span class="badge badge--placeholder">{ar ? 'تقسيم مقترح — يُعتمد من المجلس' : 'Proposed — to be confirmed by the council'}</span>
+        <span class="badge badge--placeholder">{ar ? 'تقسيم مقترح بانتظار اعتماد المجلس' : 'Proposed, to be confirmed by the council'}</span>
       </div>
       <ol class="deps" role="list">
         {departments.map((d, i) => (

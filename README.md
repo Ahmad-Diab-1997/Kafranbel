@@ -3,8 +3,9 @@
 
 > **Independent concept prototype, pending municipal approval.**
 > This site is not an official website of Kafranbel City Council or of any Syrian
-> government body. It offers no live services. Every announcement, news item and project
-> is **sample content** and is labelled as such on the page. Contact details and officials
+> government body. It offers no live services. Announcements and most news items and
+> projects are **sample content** and are labelled as such. Items labelled "Published
+> report" summarise third-party reporting (SANA, Qantara.de, NGOs) and link to it. Contact details and officials
 > are placeholders.
 >
 > **نموذج أولي مستقل بانتظار موافقة المجلس.** ليس موقعاً رسمياً، ولا يقدّم خدمات فعلية،
@@ -16,8 +17,8 @@ backend, and can be hosted anywhere.
 
 ## Contents
 
-* 36 pages in each language (72), plus a bilingual 404 and a root redirect: home, about Kafranbel, the council, 8
-  services (index plus a page each), 7 projects, 10 news items, media centre, public
+* 46 pages in each language (92), plus a bilingual 404 and a root redirect: home, about Kafranbel, the council, 8
+  services (index plus a page each), 10 projects, 17 news items, media centre, public
   information, contact, privacy, and "about this prototype".
 * Site search (`/` shortcut), filterable projects and news, a photo lightbox, a
   click-to-load OpenStreetMap, and a demo contact form that validates its input and sends
@@ -27,6 +28,8 @@ backend, and can be hosted anywhere.
     components, RTL rules, accessibility.
   * [`docs/image-sources.md`](docs/image-sources.md): every image, its source and its
     permission status.
+  * [`docs/content-sources.md`](docs/content-sources.md): every real (source-backed)
+    news item and project, its sources, dates and open questions.
   * [`docs/adr/0001-technologie-stack.md`](docs/adr/0001-technologie-stack.md): proposed
     production stack (static Astro + Payload CMS with editorial roles), in German.
 
@@ -92,8 +95,9 @@ No photographs of Kafranbel are included yet. Permission has not been granted, s
 photo position shows a labelled placeholder (and the home hero shows an original
 illustration). Once the council or a photographer gives written permission:
 
-1. Save the original as `photos-source/<slot-file-name>.jpg`. The slot names are listed in
-   `src/data/photos.ts` and `docs/image-sources.md`.
+1. Put the original into the slot's folder, `photos-source/<slot-file-name>/` (one photo
+   per folder, any file name). The folders are listed in `photos-source/README.md`;
+   `photos-source/weitere-bilder/` holds photos not yet assigned to a slot.
 2. Run `npm run images`. This writes 640, 1280 and 1920 px WebP files to
    `public/images/kafranbel/` and strips EXIF/GPS data.
 3. Fill in `credit` and `permission` for that slot in `src/data/photos.ts`, and update
@@ -107,8 +111,8 @@ illustration). Once the council or a photographer gives written permission:
 | Interface text (both languages) | `src/i18n/ui.ts` |
 | Navigation | `src/data/navigation.ts` |
 | Services | `src/data/services.ts` |
-| Projects (sample) | `src/data/projects.ts` |
-| News and announcements (sample) | `src/data/news.ts` |
+| Projects (sample and source-backed) | `src/data/projects.ts` |
+| News and announcements (sample and source-backed) | `src/data/news.ts` |
 | Contact placeholders, map location, Facebook links | `src/data/site.ts` |
 | Colours, type and spacing tokens | `src/styles/tokens.css` |
 

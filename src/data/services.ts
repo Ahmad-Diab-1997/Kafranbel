@@ -47,8 +47,8 @@ export const services: Service[] = [
     title: { ar: 'شكاوى ومقترحات المواطنين', en: 'Complaints and suggestions' },
     summary: { ar: 'قناة واضحة لإيصال الشكاوى والملاحظات والمقترحات إلى المجلس ومتابعتها.', en: 'A clear channel for raising complaints, observations and suggestions, and following them up.' },
     description: {
-      ar: 'تتيح هذه الخدمة للمواطن إيصال شكواه أو ملاحظته أو مقترحه إلى الجهة المختصة في المجلس، مع رقم مرجعي لمتابعتها، بما يعزّز الشفافية والثقة بين المجلس والأهالي.',
-      en: 'Residents can send a complaint, observation or suggestion to the responsible office, with a reference number to follow it up — strengthening transparency and trust between the council and the community.',
+      ar: 'تتيح هذه الخدمة للمواطن إيصال شكواه أو ملاحظته أو مقترحه إلى الجهة المختصة في المجلس، مع رقم مرجعي لمتابعتها.',
+      en: 'Residents can send a complaint, observation or suggestion to the responsible office, with a reference number to follow it up.',
     },
     steps: {
       ar: ['اختيار نوع الملاحظة: شكوى أو مقترح أو بلاغ عن مشكلة خدمية.', 'وصف المشكلة وتحديد موقعها بدقة، وإرفاق صورة إن أمكن.', 'استلام رقم مرجعي لمتابعة الحالة.', 'إشعار المواطن بالإجراء المتخذ.'],
@@ -67,8 +67,8 @@ export const services: Service[] = [
     title: { ar: 'النظافة وإدارة النفايات', en: 'Cleanliness and waste management' },
     summary: { ar: 'مواعيد جمع النفايات، والإبلاغ عن تراكمها، وحملات النظافة في الأحياء.', en: 'Collection schedules, reporting build-ups and neighbourhood clean-up campaigns.' },
     description: {
-      ar: 'تعرض الخدمة جداول جمع النفايات حسب الأحياء، وتتيح الإبلاغ عن نقاط التراكم، وتعلن عن حملات النظافة التطوعية والبلدية، حرصًا على بيئة صحية لأهالي المدينة.',
-      en: 'Shows waste-collection schedules by neighbourhood, lets residents report build-up points and announces municipal and volunteer clean-up campaigns, for a healthier city.',
+      ar: 'تعرض الخدمة جداول جمع النفايات حسب الأحياء، وتتيح الإبلاغ عن نقاط التراكم، وتعلن عن حملات النظافة التطوعية والبلدية، إلى جانب حملات النظافة البلدية والتطوعية.',
+      en: 'Shows waste-collection schedules by neighbourhood, lets residents report build-up points and announces municipal and volunteer clean-up campaigns.',
     },
     steps: {
       ar: ['الاطلاع على جدول الجمع الخاص بالحي.', 'الإبلاغ عن نقطة تراكم مع تحديد موقعها.', 'متابعة معالجة البلاغ.'],
@@ -156,8 +156,8 @@ export const services: Service[] = [
     title: { ar: 'الاستعلامات البلدية', en: 'Municipal enquiries' },
     summary: { ar: 'إجابات عن الأسئلة الشائعة والإجراءات ومواعيد المراجعة.', en: 'Answers to common questions, procedures and visiting times.' },
     description: {
-      ar: 'مرجع واحد للإجابة عن أسئلة المواطنين المتكررة حول الإجراءات والمراجعات والجهات المختصة، يخفّف الضغط عن المكاتب ويوفّر الوقت على الأهالي.',
-      en: 'A single reference answering residents’ recurring questions about procedures, visits and responsible offices — easing pressure on staff and saving residents’ time.',
+      ar: 'إجابات عن الأسئلة المتكررة حول الإجراءات والمراجعات والجهات المختصة.',
+      en: 'Answers to residents’ common questions about procedures, visits and the offices responsible.',
     },
     steps: {
       ar: ['البحث في الأسئلة الشائعة.', 'استخدام البحث في البوابة.', 'التواصل مع المجلس إن لم تجد الإجابة.'],

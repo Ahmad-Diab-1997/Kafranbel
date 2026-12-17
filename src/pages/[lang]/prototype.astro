@@ -13,10 +13,11 @@ const real: L10n[] = [
   { ar: 'اسم المجلس وموقع المدينة الجغرافي وإحداثياتها.', en: 'The council’s name and the city’s geographic location and coordinates.' },
   { ar: 'المعلومات التاريخية والجغرافية في صفحة «عن كفرنبل»، مع مصادرها.', en: 'Historical and geographical information on the “About” page, with its sources.' },
   { ar: 'رابط صفحة المجلس العامة على فيسبوك.', en: 'The link to the council’s public Facebook page.' },
+  { ar: 'الأخبار والمشاريع الموسومة «عن مصدر منشور»: ملخّصات لتقارير سانا وقنطرة ومنظمات منفّذة، مع روابطها وتواريخ نشرها.', en: 'News and projects labelled “Published report”: summaries of reports by SANA, Qantara.de and implementing organisations, with links and publication dates.' },
 ];
 const sample: L10n[] = [
-  { ar: 'جميع الإعلانات والأخبار والأنشطة.', en: 'All notices, news and activities.' },
-  { ar: 'جميع المشاريع ومراحلها.', en: 'All projects and their stages.' },
+  { ar: 'جميع الإعلانات والأنشطة، والأخبار غير الموسومة «عن مصدر منشور».', en: 'All notices and activities, and any news item not labelled “Published report”.' },
+  { ar: 'المشاريع غير الموسومة «عن مصدر منشور» ومراحلها.', en: 'Projects not labelled “Published report”, and their stages.' },
   { ar: 'الهيكل التنظيمي والأقسام المقترحة.', en: 'The proposed organisational structure and departments.' },
   { ar: 'خطوات الخدمات ومتطلباتها الاسترشادية.', en: 'Service steps and indicative requirements.' },
 ];
@@ -24,7 +25,7 @@ const pending: L10n[] = [
   { ar: 'شعار المجلس الرسمي ومسمّياته المعتمدة.', en: 'The council’s official emblem and approved titles.' },
   { ar: 'العنوان التفصيلي وأرقام الهاتف والبريد الإلكتروني.', en: 'Full address, telephone numbers and email.' },
   { ar: 'أوقات الدوام وأسماء المسؤولين.', en: 'Opening hours and names of officials.' },
-  { ar: 'صور المدينة المأذون باستخدامها.', en: 'Photographs of the city cleared for use.' },
+  { ar: 'أسماء أصحاب الصور وإذن نشرها كتابيًا.', en: 'Photographers’ names and written permission to publish their photographs.' },
 ];
 const phases: { t: L10n; d: L10n }[] = [
   { t: { ar: 'العرض والموافقة', en: 'Presentation and approval' }, d: { ar: 'مناقشة النموذج مع ممثلي المجلس وجمع الملاحظات.', en: 'Discuss the prototype with council representatives and gather feedback.' } },
@@ -70,28 +71,28 @@ const phases: { t: L10n; d: L10n }[] = [
   <section id="photos" class="section section--tint" aria-labelledby="photos-title">
     <div class="container container--narrow prose">
       <p class="eyebrow">{ar ? 'سياسة الصور' : 'Photo policy'}</p>
-      <h2 id="photos-title">{ar ? 'لماذا لا تظهر صور حقيقية بعد؟' : 'Why are there no real photographs yet?'}</h2>
+      <h2 id="photos-title">{ar ? 'الصور في هذا النموذج' : 'Photographs in this prototype'}</h2>
       {ar ? (
         <>
-          <p>صور كفرنبل المنشورة على وسائل التواصل مملوكة لأصحابها، ونشرُها علنًا لا يعني إتاحة إعادة استخدامها. لذلك استُخدمت هذه الصور مرجعًا بصريًا فقط، وخُصّصت في الموقع مواضع واضحة لصور المدينة.</p>
+          <p>الصور المعروضة صور حقيقية من كفرنبل جُمعت لهذا العرض. صور المدينة المنشورة على وسائل التواصل مملوكة لأصحابها، ونشرُها علنًا لا يعني إتاحة إعادة استخدامها، لذلك يُستكمل توثيق صاحب كل صورة وإذن نشرها قبل أي إطلاق رسمي.</p>
           <ul>
-            <li>لا تُنشر أي صورة قبل الحصول على إذن صريح من مالكها.</li>
+            <li>لا تُنشر أي صورة على الموقع الرسمي قبل الحصول على إذن صريح من مالكها.</li>
             <li>يُذكر اسم المصوّر أو الجهة المالكة مع كل صورة.</li>
             <li>لا تُستخدم صور من مدن أخرى بديلًا عن صور كفرنبل.</li>
             <li>تُوثَّق كل صورة ومصدرها وحالة إذنها في سجل خاص.</li>
           </ul>
-          <p>الرسم الظاهر في الصفحة الرئيسية رسم توضيحي أُعدّ خصيصًا لهذا النموذج، ويُستبدل بصورة حقيقية للمدينة بعد الحصول على الإذن.</p>
+          <p>صورتا الجامع الكبير من سانا، وتظهران بعلامتها المائية ومع ذكر اسمها، ويُطلب إذن الوكالة قبل أي إطلاق رسمي.</p>
         </>
       ) : (
         <>
-          <p>Photographs of Kafranbel published on social media belong to their owners, and being public does not make them free to reuse. They were therefore used only as visual references, and the site reserves clear slots for photographs of the city.</p>
+          <p>The photographs shown are real photographs of Kafranbel collected for this presentation. Photographs published on social media belong to their owners, and being public does not make them free to reuse, so each photograph’s owner and publication permission will be documented before any official launch.</p>
           <ul>
-            <li>No photograph is published without its owner’s explicit permission.</li>
+            <li>No photograph is published on the official site without its owner’s explicit permission.</li>
             <li>The photographer or owner is credited alongside every photograph.</li>
             <li>Photographs of other cities are never used in place of Kafranbel.</li>
             <li>Every photograph, its source and permission status are recorded in a register.</li>
           </ul>
-          <p>The image on the homepage is an illustration made for this prototype; it will be replaced by a real photograph of the city once permission is obtained.</p>
+          <p>The two photographs of the Great Mosque are SANA’s. They appear with SANA’s watermark and credit, and the agency’s permission will be requested before any official launch.</p>
         </>
       )}
     </div>
@@ -104,12 +105,12 @@ const phases: { t: L10n; d: L10n }[] = [
       {ar ? (
         <>
           <p>تستند ألوان الموقع إلى لوحة الألوان المنشورة في بوابة الهوية البصرية السورية الجديدة. أما الزخرفة الهندسية فرسمٌ أصلي مستوحى من الزخارف الهندسية التقليدية، وليست ملفًا رسميًا من الهوية.</p>
-          <p>لم يُصمَّم شعار للمجلس، ولم يُستخدم شعار الجمهورية (العقاب الذهبي) شعارًا للمجلس. يظهر اسم المجلس بهوية نصية مؤقتة تُستبدل بالشعار الرسمي عند تزويد المنصة به واعتماد استخدامه.</p>
+          <p>يظهر في رأس الصفحة وتذييلها شعار مجلس مدينة كفرنبل كما وصل إلى فريق النموذج، دون تعديل على تصميمه. ويبقى استخدامه في الموقع الرسمي مرهونًا بموافقة المجلس.</p>
         </>
       ) : (
         <>
           <p>The site’s colours are based on the palette published on the new Syrian visual identity portal. The geometric ornament is an original drawing inspired by traditional geometric patterns; it is not an official identity file.</p>
-          <p>No emblem was designed for the council, and the national emblem (the golden eagle) is not used as the council’s logo. The council’s name appears as a temporary typographic identity, to be replaced by the official emblem once supplied and authorised.</p>
+          <p>The header and footer show the Kafranbel City Council emblem as it was supplied to the prototype team, without changes to its design. Its use on the official site depends on the council’s approval.</p>
         </>
       )}
     </div>

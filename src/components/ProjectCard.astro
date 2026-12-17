@@ -36,7 +36,7 @@ const showPhoto = !!p.photo && hasPhoto(p.photo);
     <div class="pcard__meta">
       <span class="badge badge--category">{cat.label[lang]}</span>
       <span class:list={['badge', `badge--${p.status}`]}>{t(statusKey)}</span>
-      <span class="badge badge--sample">{t('label.sample')}</span>
+      {p.sources?.length ? <span class="badge badge--reported">{t('label.reported')}</span> : <span class="badge badge--sample">{t('label.sample')}</span>}
     </div>
     <H class="pcard__title">
       <a href={href(lang, `projects/${p.slug}`)}>{p.title[lang]}</a>
@@ -55,9 +55,9 @@ const showPhoto = !!p.photo && hasPhoto(p.photo);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    transition: border-color var(--duration) var(--ease), transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+    transition: border-color var(--duration) var(--ease);
   }
-  .pcard:hover { border-color: var(--color-line-strong); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .pcard:hover { border-color: var(--color-line-strong); }
   .pcard:focus-within { border-color: var(--pineal-2); }
   .pcard__media { border-radius: 0; }
   .pcard__art {
@@ -72,11 +72,11 @@ const showPhoto = !!p.photo && hasPhoto(p.photo);
     --pattern-size: 64px;
   }
   .pcard__art :global(svg) { position: relative; }
-  .tone-coast { --art-bg: linear-gradient(150deg, var(--coast-4), var(--coast-3)); --art-ink: var(--coast-1); --art-pattern: #fff; }
-  .tone-aramos { --art-bg: linear-gradient(150deg, var(--aramos-3), var(--aramos-2)); --art-ink: #5b4f3d; --art-pattern: #fff; }
-  .tone-gold { --art-bg: linear-gradient(150deg, #0a3430, var(--green-900)); --art-ink: var(--gold); --art-pattern: var(--gold); }
-  .tone-pineal { --art-bg: linear-gradient(150deg, #d8efeb, #a9d8d0); --art-ink: var(--pineal-1); --art-pattern: #fff; }
-  .tone-mulbrys { --art-bg: linear-gradient(150deg, #efe5ea, var(--mulbrys-4)); --art-ink: var(--mulbrys-2); --art-pattern: #fff; }
+  .tone-coast { --art-bg: var(--coast-4); --art-ink: var(--coast-1); --art-pattern: #fff; }
+  .tone-aramos { --art-bg: var(--aramos-3); --art-ink: #5b4f3d; --art-pattern: #fff; }
+  .tone-gold { --art-bg: var(--green-900); --art-ink: var(--gold); --art-pattern: var(--gold); }
+  .tone-pineal { --art-bg: #d8efeb; --art-ink: var(--pineal-1); --art-pattern: #fff; }
+  .tone-mulbrys { --art-bg: #efe5ea; --art-ink: var(--mulbrys-2); --art-pattern: #fff; }
   .pcard__body { display: flex; flex-direction: column; gap: 0.6rem; padding: var(--space-5); }
   .pcard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
   .pcard__title { font-size: var(--text-lg); line-height: 1.5; }

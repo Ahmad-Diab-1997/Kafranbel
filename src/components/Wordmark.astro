@@ -1,9 +1,11 @@
 ---
 /**
- * Typographic identity for the prototype. Deliberately NOT an emblem: the council's
- * official emblem replaces this once supplied and authorised (see docs/design-system.md).
+ * Council emblem + name. The emblem (public/images/brand/council-emblem-*.webp) was cut
+ * from the logo file supplied by the project owner on 17 December 2026. The council's
+ * formal authorisation to use it on this site is still to be documented
+ * (docs/image-sources.md, section 2c).
  */
-import { href, type Locale } from '../i18n';
+import { asset, href, type Locale } from '../i18n';
 
 interface Props {
   lang: Locale;
@@ -19,9 +21,18 @@ const secondary = lang === 'ar' ? 'Kafranbel City Council' : 'مجلس مدين�
 <Tag
   class:list={['wordmark', `wordmark--${variant}`]}
   href={as === 'link' ? href(lang) : undefined}
-  aria-label={as === 'link' ? `${primary} — ${lang === 'ar' ? 'الصفحة الرئيسية' : 'Home'}` : undefined}
+  aria-label={as === 'link' ? `${primary}: ${lang === 'ar' ? 'الصفحة الرئيسية' : 'Home'}` : undefined}
 >
-  <span class="wordmark__rule" aria-hidden="true"><span></span></span>
+  <img
+    class="wordmark__emblem"
+    src={asset('images/brand/council-emblem-96.webp')}
+    srcset={`${asset('images/brand/council-emblem-96.webp')} 96w, ${asset('images/brand/council-emblem-192.webp')} 192w`}
+    sizes="3.25rem"
+    width="96"
+    height="96"
+    alt=""
+    decoding="async"
+  />
   <span class="wordmark__text">
     <span class="wordmark__primary">{primary}</span>
     <span class="wordmark__secondary" lang={lang === 'ar' ? 'en' : 'ar'}>{secondary}</span>
@@ -37,23 +48,16 @@ const secondary = lang === 'ar' ? 'Kafranbel City Council' : 'مجلس مدين�
     color: var(--green-900);
   }
   .wordmark--light { color: var(--color-on-institution); }
-  .wordmark__rule {
-    position: relative;
-    inline-size: 3px;
-    background: var(--gold);
-    border-radius: 2px;
+  .wordmark__emblem {
+    flex: none;
+    align-self: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--color-line);
   }
-  .wordmark__rule span {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    inline-size: 9px;
-    block-size: 9px;
-    background: var(--gold);
-    transform: translate(-50%, -50%) rotate(45deg);
-    box-shadow: 0 0 0 3px var(--wordmark-bg, var(--color-bg));
-  }
-  :global([dir='rtl']) .wordmark__rule span { transform: translate(50%, -50%) rotate(45deg); }
+  .wordmark--light .wordmark__emblem { box-shadow: none; }
+  @media (max-width: 35.99rem) { .wordmark__emblem { inline-size: 2.75rem; block-size: 2.75rem; } }
   .wordmark__text { display: grid; align-content: center; gap: 0.1rem; }
   .wordmark__primary {
     font-family: var(--font-display);

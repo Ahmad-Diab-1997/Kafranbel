@@ -1,0 +1,35 @@
+---
+import { formatDate, type Locale } from '../i18n';
+import { useT } from '../i18n/ui';
+import type { SourceRef } from '../data/sources';
+import Icon from './Icon.astro';
+
+interface Props {
+  sources: SourceRef[];
+  lang: Locale;
+  headingLevel?: 'h2' | 'h3';
+}
+const { sources, lang, headingLevel: H = 'h2' } = Astro.props;
+const t = useT(lang);
+---
+
+<section class="srcs" aria-labelledby="srcs-title">
+  <H id="srcs-title" class="srcs__title">{t('label.sources')}</H>
+  <ol class="srcs__list">
+    {sources.map((s) => (
+      <li>
+        <a href={s.url} target="_blank" rel="noopener" lang={/[؀-ۿ]/.test(s.title) ? 'ar' : 'en'}>{s.title} <Icon name="external" size={14} /></a>
+        <span class="srcs__meta">{s.publisher[lang]} · {t('label.publishedOn')} <time datetime={s.published}>{formatDate(s.published, lang)}</time></span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .srcs { padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-line); }
+  .srcs__title { font-size: var(--text-lg); margin-block-end: var(--space-3); }
+  .srcs__list { display: grid; gap: var(--space-3); padding-inline-start: 1.4em; font-size: var(--text-sm); }
+  .srcs__list a { font-weight: 600; }
+  .srcs__list a :global(svg) { display: inline; vertical-align: -2px; }
+  .srcs__meta { display: block; color: var(--color-ink-faint); font-size: var(--text-xs); margin-block-start: 0.15rem; }
+</style>

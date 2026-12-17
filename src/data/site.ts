@@ -2,7 +2,7 @@ import type { L10n } from '../i18n';
 
 /**
  * Site-wide facts. Anything the municipality has not yet supplied is marked
- * `placeholder: true` and rendered visibly as a placeholder — never as real data.
+ * `placeholder: true` and rendered visibly as a placeholder, never as real data.
  */
 export const site = {
   /** Verified: en.wikipedia.org/wiki/Kafr_Nabl and ar.wikipedia.org (35°36′50″N 36°33′40″E). */
@@ -11,10 +11,10 @@ export const site = {
   facebook: 'https://www.facebook.com/localkafranbel',
   facebookReels: 'https://www.facebook.com/localkafranbel/reels_tab',
   contact: {
-    address: { ar: 'مبنى مجلس المدينة — كفرنبل، محافظة إدلب (العنوان التفصيلي يُستكمل)', en: 'City Council building — Kafranbel, Idlib Governorate (full address to be supplied)' } satisfies L10n,
-    phone: { ar: 'رقم الهاتف — بانتظار التزويد', en: 'Telephone — to be supplied' } satisfies L10n,
-    email: { ar: 'البريد الإلكتروني الرسمي — بانتظار التزويد', en: 'Official email — to be supplied' } satisfies L10n,
-    hours: { ar: 'أوقات الدوام — تُحدَّد من المجلس', en: 'Opening hours — to be set by the council' } satisfies L10n,
+    address: { ar: 'مبنى مجلس المدينة، كفرنبل، محافظة إدلب (العنوان التفصيلي بانتظار التزويد)', en: 'City Council building, Kafranbel, Idlib Governorate (full address to be supplied)' } satisfies L10n,
+    phone: { ar: 'رقم الهاتف: بانتظار التزويد', en: 'Telephone: to be supplied' } satisfies L10n,
+    email: { ar: 'البريد الإلكتروني الرسمي: بانتظار التزويد', en: 'Official email: to be supplied' } satisfies L10n,
+    hours: { ar: 'أوقات الدوام: يحدّدها المجلس', en: 'Opening hours: to be set by the council' } satisfies L10n,
   },
 } as const;
 

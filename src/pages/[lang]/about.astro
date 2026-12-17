@@ -8,6 +8,7 @@ import MapEmbed from '../../components/MapEmbed.astro';
 import { formatNumber, href, langPaths, type Locale } from '../../i18n';
 import { useT } from '../../i18n/ui';
 import { site } from '../../data/site';
+import { reportedNews } from '../../data/news';
 
 export const getStaticPaths = (() => langPaths()) satisfies GetStaticPaths;
 const lang = Astro.params.lang as Locale;
@@ -26,11 +27,14 @@ const facts = [
 ];
 
 const sources = [
-  { id: 1, title: { ar: 'ويكيبيديا الإنجليزية — Kafr Nabl', en: 'English Wikipedia — Kafr Nabl' }, url: 'https://en.wikipedia.org/wiki/Kafr_Nabl' },
-  { id: 2, title: { ar: 'ويكيبيديا العربية — كفرنبل', en: 'Arabic Wikipedia — Kafranbel' }, url: 'https://ar.wikipedia.org/wiki/%D9%83%D9%81%D8%B1%D9%86%D8%A8%D9%84' },
+  { id: 1, title: { ar: 'ويكيبيديا الإنجليزية: Kafr Nabl', en: 'English Wikipedia: Kafr Nabl' }, url: 'https://en.wikipedia.org/wiki/Kafr_Nabl' },
+  { id: 2, title: { ar: 'ويكيبيديا العربية: كفرنبل', en: 'Arabic Wikipedia: Kafranbel' }, url: 'https://ar.wikipedia.org/wiki/%D9%83%D9%81%D8%B1%D9%86%D8%A8%D9%84' },
   { id: 3, title: { ar: 'المكتب المركزي للإحصاء، تعداد 2004 (كما ورد في ويكيبيديا)', en: 'Central Bureau of Statistics, 2004 census (as cited by Wikipedia)' } },
-  { id: 4, title: { ar: 'Giuliani, 2007 — عن زراعة التين في كفرنبل (كما ورد في ويكيبيديا)', en: 'Giuliani, 2007 — on fig cultivation in Kafranbel (as cited by Wikipedia)' } },
-  { id: 5, title: { ar: 'Carter, 2008 — عن المدن المنسية المحيطة (كما ورد في ويكيبيديا)', en: 'Carter, 2008 — on the surrounding Dead Cities (as cited by Wikipedia)' } },
+  { id: 4, title: { ar: 'Giuliani، 2007: عن زراعة التين في كفرنبل (كما ورد في ويكيبيديا)', en: 'Giuliani, 2007: on fig cultivation in Kafranbel (as cited by Wikipedia)' } },
+  { id: 5, title: { ar: 'Carter، 2008: عن المدن المنسية المحيطة (كما ورد في ويكيبيديا)', en: 'Carter, 2008: on the surrounding Dead Cities (as cited by Wikipedia)' } },
+  { id: 6, title: { ar: 'Kristin Helberg، «Kafr Nabl, Syria: Traces of the revolution»، موقع قنطرة، 4 أيلول 2025', en: 'Kristin Helberg, “Kafr Nabl, Syria: Traces of the revolution”, Qantara.de, 4 September 2025' }, url: 'https://qantara.de/en/article/kafr-nabl-syria-traces-revolution' },
+  { id: 7, title: { ar: 'سانا، حملة «وفاءً لكفرنبل» تجمع أكثر من 3 ملايين دولار، 31 تشرين الأول 2025', en: 'SANA, “Loyalty to Kafranbel” campaign raises more than $3 million, 31 October 2025' }, url: 'https://sana.sy/governorates/2319464/' },
+  { id: 8, title: { ar: 'سانا، إعادة افتتاح 50 مدرسة مرمّمة في إدلب، 20 حزيران 2026', en: 'SANA, Syria reopens 50 rehabilitated schools in Idlib, 20 June 2026' }, url: 'https://sana.sy/en/education/2324447/' },
 ];
 
 const toc = [
@@ -38,6 +42,7 @@ const toc = [
   { id: 'heritage', label: { ar: 'التاريخ والتراث', en: 'History and heritage' } },
   { id: 'land', label: { ar: 'الأرض والزراعة', en: 'Land and farming' } },
   { id: 'community', label: { ar: 'المجتمع', en: 'Community' } },
+  { id: 'recent', label: { ar: 'منذ عام 2025', en: 'Since 2025' } },
   { id: 'gallery', label: { ar: 'صور من المدينة', en: 'Photographs' } },
   { id: 'map', label: { ar: 'الخريطة', en: 'Map' } },
   { id: 'sources', label: { ar: 'المصادر', en: 'Sources' } },
@@ -50,7 +55,7 @@ const Sup = (n: number) => n;
     lang={lang}
     eyebrow={ar ? 'المدينة' : 'The city'}
     title={ar ? 'كفرنبل: مدينة التين والزيتون في جبل الزاوية' : 'Kafranbel: a city of figs and olives in Jabal al-Zawiya'}
-    lead={ar ? 'مدينة في ريف إدلب الجنوبي، تحيط بها بساتين التين والزيتون ومواقع أثرية تعود إلى العصرين الروماني والبيزنطي، ويعود إليها أهلها اليوم ليعيدوا بناءها.' : 'A city in southern rural Idlib, surrounded by fig and olive orchards and archaeological sites from the Roman and Byzantine eras — and today, by residents returning to rebuild it.'}
+    lead={ar ? 'مدينة في ريف إدلب الجنوبي، تحيط بها بساتين التين والزيتون ومواقع أثرية من العصرين الروماني والبيزنطي.' : 'A town in southern rural Idlib, surrounded by fig and olive orchards and by archaeological sites from the Roman and Byzantine periods.'}
     crumbs={[{ label: ar ? 'عن كفرنبل' : 'About Kafranbel' }]}
   />
 
@@ -136,29 +141,48 @@ const Sup = (n: number) => n;
         <div class="prose">
           {ar ? (
             <>
-              <p>عُرفت كفرنبل على نطاق واسع منذ عام {year(2011)} بلافتاتها ورسومها المعبّرة التي حملت أصوات أهلها إلى العالم، فصارت جزءًا من ذاكرتها المدنية.</p>
-              <p>وخلال الحملة العسكرية في شمال غرب سوريا عام {year(2019)} نزح معظم سكانها، ويعود الأهالي اليوم تدريجيًا لترميم بيوتهم وإعادة الحياة إلى أسواقها ومرافقها. ويعيش كثير من أبنائها خارج المدينة وخارج سوريا، وتبقى صلتهم بها جزءًا من نسيج مجتمعها.</p>
+              <p>عُرفت كفرنبل على نطاق واسع منذ عام {year(2011)} باللافتات والرسوم الساخرة التي رفعها أهلها في المظاهرات وتناقلتها وسائل الإعلام.</p>
+              <p>ونزح معظم سكانها خلال الحملة العسكرية في شمال غرب سوريا عام {year(2019)}، ودخلتها القوات الحكومية في شباط {year(2020)}. ويعيش كثير من أبنائها اليوم خارج المدينة وخارج سوريا.</p>
             </>
           ) : (
             <>
-              <p>Since 2011, Kafranbel has been widely known for its expressive banners and drawings, which carried its people’s voices to the world and became part of its civic memory.</p>
-              <p>During the 2019 military offensive in north-western Syria most of its inhabitants were displaced. Residents are now gradually returning to restore their homes and bring life back to its markets and facilities. Many of its people live outside the city and outside Syria, and their bond with it remains part of its community.</p>
+              <p>Since 2011 Kafranbel has been widely known for the satirical banners and drawings its residents carried at demonstrations, which were widely reported in the media.</p>
+              <p>Most of its inhabitants were displaced during the 2019 military offensive in north-western Syria, and government forces entered the town in February 2020. Many of its people now live outside the city and outside Syria.</p>
             </>
           )}
         </div>
         <p class="cite">{t('label.sources')}: <a href="#src-1">[{formatNumber(1, lang)}]</a> <a href="#src-2">[{formatNumber(2, lang)}]</a></p>
       </section>
 
+      <section id="recent" class="block">
+        <h2>{ar ? 'منذ عام 2025' : 'Since 2025'}</h2>
+        <div class="prose">
+          {ar ? (
+            <>
+              <p>زارت الصحفية كريستين هيلبيرغ المدينة أواخر نيسان {year(2025)}، ونقلت عن أحد الأهالي تقديره أن نحو 200 عائلة كانت قد عادت حتى ذلك الوقت، وأن الألغام ما زالت خطرًا على العائدين.</p>
+              <p>وفي 31 تشرين الأول {year(2025)} أُطلقت حملة «وفاءً لكفرنبل» الأهلية لجمع التبرعات لإعادة تأهيل البنية التحتية والمرافق العامة، وذكرت سانا أن التبرعات المعلنة تجاوزت ثلاثة ملايين دولار. وفي حزيران {year(2026)} أُعيد افتتاح ثانوية ذي قار بعد ترميمها، ضمن فعالية شملت 50 مدرسة في محافظة إدلب.</p>
+            </>
+          ) : (
+            <>
+              <p>Journalist Kristin Helberg visited the town in late April 2025 and quoted a resident estimating that about 200 families had returned by then, and that mines remained a danger for returnees.</p>
+              <p>On 31 October 2025 the community campaign “Loyalty to Kafranbel” was launched to raise money for rebuilding infrastructure and public facilities; SANA reported pledges of more than three million dollars. In June 2026 Dhi Qar Secondary School reopened after rehabilitation, at an event covering 50 schools in Idlib Governorate.</p>
+            </>
+          )}
+        </div>
+        <p class="cite">{t('label.sources')}: <a href="#src-6">[{formatNumber(6, lang)}]</a> <a href="#src-7">[{formatNumber(7, lang)}]</a> <a href="#src-8">[{formatNumber(8, lang)}]</a></p>
+        <p><a class="link-arrow" href={href(lang, 'news')}>{ar ? `كل الأخبار المنقولة عن مصادر منشورة (${formatNumber(reportedNews.length, lang)})` : `All news from published sources (${reportedNews.length})`} <Icon name="arrow" directional /></a></p>
+      </section>
+
       <section id="gallery" class="block">
         <h2>{ar ? 'صور من المدينة' : 'Photographs of the city'}</h2>
         <p class="block__intro">
-          {ar ? 'هذه المواضع مخصّصة لصور حقيقية من كفرنبل. لن تُنشر أي صورة قبل الحصول على إذن صريح من مالكها، مع ذكر اسم المصوّر.' : 'These slots are reserved for real photographs of Kafranbel. No photograph will be published without explicit permission from its owner, with the photographer credited.'}
+          {ar ? 'الصور المعروضة من كفرنبل، وأسماء أصحابها وإذن نشرها قيد التوثيق قبل أي إطلاق رسمي.' : 'The photographs show Kafranbel; their owners and publication permission are being documented before any official launch.'}
           {' '}<a href={href(lang, 'prototype#photos')}>{ar ? 'سياسة الصور' : 'Photo policy'}</a>
         </p>
         <div class="mosaic">
           <Photo id="streets" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
+          <Photo id="public-space" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
           <Photo id="great-mosque" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
-          <Photo id="market" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
           <Photo id="landscape" lang={lang} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, 50vw" />
         </div>
       </section>
